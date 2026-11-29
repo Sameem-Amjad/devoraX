@@ -808,9 +808,9 @@ export const INSIGHTS: Insight[] = [
   {
     "slug": "sharetribe-vs-custom-marketplace-build",
     "title": "Sharetribe vs Custom Marketplace Development: Where the Line Actually Falls",
-    "seo_title": "Sharetribe or a Custom Marketplace: Which to Use?",
+    "seo_title": "Sharetribe vs Custom Marketplace Development",
     "published": "2026-09-17T00:00:00.000Z",
-    "meta_description": "Use Sharetribe for a standard listing-and-commission marketplace; build custom when the data model, the user roles or native apps are the product.",
+    "meta_description": "Where Sharetribe is the right answer, where a custom marketplace build is, and how that line falls in three real marketplaces from the DevoraX portfolio.",
     "summary_answer": "Use Sharetribe when your marketplace is a standard listing-and-commission transaction and you have not yet proved supply. For a large share of marketplaces that is the permanent answer, not a stage. Build custom when the domain data model, the role surfaces or native apps are the product. The line can also run through one project: Pastel, the antiques marketplace where DevoraX's founder Sameem Amjad works as a Senior Software Developer on Pastel's team, as Pastel's employee, runs its marketplace on Sharetribe and adds iOS and Android apps, which Sharetribe does not produce by default. Nobody built the fully custom alternative, so read that as description, not verdict.",
     "dataset_note": "Three marketplaces from the DevoraX portfolio sit behind this piece. One is an employer project: Sameem Amjad, DevoraX's founder, works on Pastel's iOS app as a Senior Software Developer on Pastel's team, as Pastel's employee (since April 2026; the iOS app launched in November 2025, before he joined; DevoraX work is separate from his job at Pastel). Afriva was built for a DevoraX client, and its live demo has shopper and seller logins. The third, Dooz, is his direct client work: Dooz hired him directly, and he worked on its shared NestJS backend. Nobody ran a paired build, a cost model or a migration, and DevoraX has never operated Sharetribe or a Shopify multi-vendor app as a whole platform. A portfolio cannot show what failed.",
     "sections": [
