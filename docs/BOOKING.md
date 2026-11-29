@@ -105,7 +105,19 @@ WORK_WINDOWS       = [                // a call must fit inside one window
 ]
 MIN_NOTICE_MINUTES = 4 * 60           // no booking inside 4 hours
 MAX_DAYS_AHEAD     = 21               // how far the calendar opens
+HOLD_SHARE         = 0.3              // slots held back each working day; 0 offers all
 ```
+
+`HOLD_SHARE` holds back about 30 per cent of each working day's slots (25 to
+35, varying by day) in 30 to 90 minute blocks. Every four-hour band keeps at
+least half its slots open: 10:00 to 14:00, 14:00 to 18:00 and 19:00 to 23:00
+in Karachi, which are mornings in the Gulf, in the UK and Europe, and in
+New York. The held slots are seeded by the date, so they stay the same all
+day for every visitor, and the booking API refuses them as it refuses any
+slot outside the hours. They are not marked as busy anywhere: the modal
+simply doesn't list them, as it doesn't list times your Google Calendar is
+busy. To offer a held slot to someone, book it for them in Google Calendar
+yourself. Set `HOLD_SHARE = 0` to offer every slot again.
 
 The evening window is for founders in the Americas: 19:00 to 23:00 in Karachi
 is 9 am to 1 pm US Eastern (10 am to 2 pm while the US is on daylight saving

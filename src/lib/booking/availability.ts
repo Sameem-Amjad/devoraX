@@ -40,6 +40,26 @@ export const MIN_NOTICE_MINUTES = 4 * 60;
 /** How far ahead the calendar opens. */
 export const MAX_DAYS_AHEAD = 21;
 
+/**
+ * Share of each working day's slots that are held back and not offered:
+ * 0 offers every slot, at most 0.5. The day's share varies by up to five
+ * points either side (0.3 gives 25 to 35 per cent), and the held slots come
+ * in 30 to 90 minute blocks, so a day reads like a working day with meetings
+ * in it. See heldMinutes() below.
+ */
+export const HOLD_SHARE = 0.3;
+
+/**
+ * Held slots are spread over bands of at most this many minutes inside each
+ * window, and every band keeps at least half its slots open. With the windows
+ * above the bands are 10:00 to 14:00, 14:00 to 18:00 and 19:00 to 23:00 in
+ * Karachi: morning in the Gulf (9 am to 1 pm in Dubai); morning in the UK and
+ * Europe (9 am to 1 pm in London in winter, 10 to 2 in Berlin) and afternoon in
+ * the Gulf; morning in New York and Toronto and afternoon in the UK and Europe.
+ * So each of those places has open times on every working day.
+ */
+const HOLD_BAND_MINUTES = 4 * 60;
+
 /* ── Timezone helpers ──────────────────────────────────────────
    Done with Intl rather than a date library: Node and every browser ship a
    full IANA database, so this handles DST transitions correctly without
@@ -126,7 +146,88 @@ export const zonedTimeToInstant = (
 const fitsAWindow = (startMin: number) =>
   WORK_WINDOWS.some((w) => startMin >= w.start * 60 && startMin + SLOT_MINUTES <= w.end * 60);
 
-/** True when `instant` starts a legal slot: right grid, working day, in hours. */
+/* ── Held slots ──────────────────────────────────────────────── */
+
+/** FNV-1a: a stable 32-bit number from a string, to seed the generator. */
+const hashString = (s: string) => {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 0x01000193);
+  }
+  return h >>> 0;
+};
+
+/** Mulberry32: numbers in [0, 1) that are the same for the same seed. */
+const seededRandom = (seed: number) => () => {
+  seed = (seed + 0x6d2b79f5) | 0;
+  let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+  return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+};
+
+/** A working day's slot starts, in minutes after midnight host time, grouped
+ *  into bands of at most HOLD_BAND_MINUTES inside each window. */
+const holdBands = (): number[][] => {
+  const bands: number[][] = [];
+  for (const w of WORK_WINDOWS) {
+    let band: number[] = [];
+    for (let m = w.start * 60; m + SLOT_MINUTES <= w.end * 60; m += SLOT_MINUTES) {
+      band.push(m);
+      if (band.length * SLOT_MINUTES >= HOLD_BAND_MINUTES) {
+        bands.push(band);
+        band = [];
+      }
+    }
+    if (band.length) bands.push(band);
+  }
+  return bands;
+};
+
+const heldByDay = new Map<string, ReadonlySet<number>>();
+
+/**
+ * The slot starts held back on one day (`dayKey` is "YYYY-MM-DD" in host
+ * time), as minutes after midnight. Seeded by the date alone, so the answer
+ * never changes during the day or between visitors, and the booking API
+ * accepts exactly the slots the modal offers.
+ */
+export const heldMinutes = (dayKey: string): ReadonlySet<number> => {
+  const known = heldByDay.get(dayKey);
+  if (known) return known;
+
+  const held = new Set<number>();
+  const share = Math.min(0.5, Math.max(0, HOLD_SHARE));
+  if (share > 0) {
+    const random = seededRandom(hashString(`held-slots:${dayKey}`));
+    const bands = holdBands();
+    const total = bands.reduce((n, b) => n + b.length, 0);
+    const dayShare = Math.min(0.5, Math.max(0, share + (random() - 0.5) * 0.1));
+    const target = Math.round(total * dayShare);
+    const heldIn = bands.map(() => 0);
+
+    for (let tries = 0; held.size < target && tries < 500; tries++) {
+      const b = Math.floor(random() * bands.length);
+      const band = bands[b];
+      const r = random();
+      const wanted = r < 0.3 ? 1 : r < 0.75 ? 2 : 3; // 30, 60 or 90 minutes
+      // Every band keeps at least half its slots open.
+      const len = Math.min(wanted, Math.floor(band.length / 2) - heldIn[b], target - held.size);
+      if (len <= 0) continue;
+      const first = Math.floor(random() * (band.length - len + 1));
+      const block = band.slice(first, first + len);
+      if (block.some((m) => held.has(m))) continue;
+      for (const m of block) held.add(m);
+      heldIn[b] += len;
+    }
+  }
+
+  heldByDay.set(dayKey, held);
+  return held;
+};
+
+/** True when `instant` starts a legal slot: right grid, working day, in
+ *  hours, and not held back that day. */
 export const isBookableSlot = (instant: Date, now = new Date()) => {
   if (Number.isNaN(instant.getTime())) return false;
 
@@ -138,7 +239,10 @@ export const isBookableSlot = (instant: Date, now = new Date()) => {
   if (!WORKING_DAYS.includes(p.weekday)) return false;
   if (p.second !== 0 || p.minute % SLOT_MINUTES !== 0) return false;
 
-  return fitsAWindow(p.hour * 60 + p.minute);
+  const startMin = p.hour * 60 + p.minute;
+  if (!fitsAWindow(startMin)) return false;
+
+  return !heldMinutes(`${p.year}-${pad2(p.month)}-${pad2(p.day)}`).has(startMin);
 };
 
 /** Every bookable slot in the horizon, ascending. Availability is taken out later. */
