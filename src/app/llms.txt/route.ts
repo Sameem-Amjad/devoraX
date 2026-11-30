@@ -1,5 +1,6 @@
 import { CASE_STUDY_CONTENT } from '@/data/caseStudyContent';
 import { INSIGHTS } from '@/data/insights';
+import { TOOLS } from '@/data/tools';
 import { solutionLabel, solutionsInOrder } from '@/data/solutions';
 import { INDEXABLE_PROJECTS, PROJECT_NAMES } from '@/data/projectIndex';
 import { FAQS } from '@/data/faqs';
@@ -158,7 +159,15 @@ export async function GET() {
     // The checklist sits beside the research articles, so the heading names both.
     lines.push('', '## Research and checklists', '');
     for (const a of INSIGHTS) {
-      lines.push(`- [${a.title}](${BASE_URL}/insights/${a.slug}): ${a.summary_answer ?? a.meta_description ?? ''}`);
+      lines.push(`- [${a.title}](${BASE_URL}/insights/${a.slug}): ${plainText(a.summary_answer ?? a.meta_description ?? '')}`);
+    }
+  }
+
+  if (TOOLS.length) {
+    lines.push('', '## Free tools', '');
+    lines.push('Each runs in the browser; what a visitor enters is not sent to DevoraX.', '');
+    for (const t of TOOLS) {
+      lines.push(`- [${t.name}](${BASE_URL}/tools/${t.slug}): ${plainText(t.summary)}`);
     }
   }
 

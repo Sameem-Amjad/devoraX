@@ -2,12 +2,15 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
-import { INSIGHTS, getInsight, insightUpdated, isChecklist, type Insight } from '@/data/insights';
+import { INSIGHTS, getInsight, insightUpdated, isChecklist, isGuide, type Insight } from '@/data/insights';
 import { InsightArticle } from '@/components/seo/insight-article';
+import { GuideArticle } from '@/components/seo/guide-article';
+import { BreadcrumbTrail } from '@/components/seo/breadcrumb-trail';
 import { BookCallCta } from '@/components/seo/book-call-cta';
 import { JsonLd } from '@/components/seo/structured-data';
 import { OG_IMAGE, ORG_REF, absoluteUrl, breadcrumbNode, webPageNode } from '@/lib/seo';
 import { countWords } from '@/lib/richText';
+import { insightWordCount } from '@/lib/insightWords';
 
 /** Fully static — these articles are files, not database rows. */
 export function generateStaticParams() {
@@ -24,6 +27,8 @@ function publishedOn(article: Insight): string {
 
 /** The stored count for the research; a checklist's is counted from what the page shows. */
 function wordCount(article: Insight): number {
+  // A guide (30 Nov 2026) has its own shape; the older kinds keep the count below.
+  if (isGuide(article)) return insightWordCount(article);
   if (article.word_count) return article.word_count;
   const tables = article.sections.flatMap((s) =>
     s.table ? [s.table.caption, ...s.table.headers, ...s.table.rows.flat()] : []
@@ -144,6 +149,10 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
       isAccessibleForFree: true,
       inLanguage: 'en-US',
       wordCount: wordCount(article),
+      // A guide lists its sources on the page, so the markup may name them.
+      ...(isGuide(article)
+        ? { citation: article.sources.map((s) => ({ '@type': 'CreativeWork', name: s.label, url: s.url })) }
+        : {}),
     },
   ];
 
@@ -153,20 +162,31 @@ export default async function InsightPage({ params }: { params: Promise<{ slug: 
 
       <main id="main-content" className="min-h-screen bg-black pb-24 pt-28">
         <div className="mx-auto max-w-5xl px-6">
-          <Link
-            href="/insights"
-            className="group mb-10 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-teal-400"
-          >
-            <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
-            All insights
-          </Link>
+          {/* A guide shows the same trail as its BreadcrumbList; the older
+              articles keep their back link exactly as published. */}
+          {isGuide(article) ? (
+            <BreadcrumbTrail
+              trail={[
+                { name: 'Insights', path: '/insights' },
+                { name: article.title, path },
+              ]}
+            />
+          ) : (
+            <Link
+              href="/insights"
+              className="group mb-10 inline-flex items-center gap-2 text-sm text-gray-400 transition-colors hover:text-teal-400"
+            >
+              <ArrowLeft className="h-4 w-4 transition-transform group-hover:-translate-x-1" />
+              All insights
+            </Link>
+          )}
 
           <h1 className="max-w-3xl text-4xl font-bold leading-tight text-white md:text-5xl">
             {article.title}
           </h1>
 
           <div className="mt-12">
-            <InsightArticle insight={article} />
+            {isGuide(article) ? <GuideArticle guide={article} /> : <InsightArticle insight={article} />}
             {/* Closes the page, as on /about and /pricing, in the article's
                 width. The slug tags the link (/book?from=…) so a booking
                 counts as made from this article. The checklist's own links

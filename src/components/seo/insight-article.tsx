@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import type { ChecklistItem, Insight } from '@/data/insights';
+import type { ChecklistInsight, ChecklistItem, ResearchInsight } from '@/data/insights';
 import { INSIGHTS, insightUpdated, isChecklist } from '@/data/insights';
 import { Byline } from './byline';
 import { DataTable } from './data-table';
@@ -92,7 +92,7 @@ function Checklist({ items }: { items: ChecklistItem[] }) {
   );
 }
 
-export function InsightArticle({ insight }: { insight: Insight }) {
+export function InsightArticle({ insight }: { insight: ResearchInsight | ChecklistInsight }) {
   const checklist = isChecklist(insight);
   const keyFindings = insight.key_findings ?? [];
 

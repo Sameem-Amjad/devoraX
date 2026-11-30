@@ -5,7 +5,7 @@ the code, the decisions behind it, how to add a page without breaking it, and
 the jobs that can only be done outside the code. The strategy behind all of it
 is `Seo_From_AI_Agents.md` in the repo root (section numbers below refer to it).
 
-Last reviewed: 16 November 2026.
+Last reviewed: 30 November 2026.
 
 ## Decisions on record
 
@@ -23,6 +23,10 @@ Last reviewed: 16 November 2026.
 | "Case Study" label | Only for projects whose `PROJECT_ENGAGEMENT` value is `devorax-client`, client work DevoraX did: seven on 16 Nov 2026 (17 Koor, 32 Afriva, 49 Triagely, 50 Tallyfile, 51 Biscuit, 54 Career Seal and 55 Glorious Publications). Every other project page is an "engineering write-up" in its title, JSON-LD name, byline and the links to it, including the `fiverr` projects, where a client hired DevoraX through its Fiverr profile (in Sameem Amjad's name). Engagements are read from each study's attribution sentence | 8 Nov 2026, list as of 16 Nov 2026 | `src/data/projectIndex.ts` |
 | Retired URLs | `/case-study` (it listed the same projects as `/projects`); the "25 production builds" insight, which search engines had never crawled; `/services/1` to `/4`, the four service pages, replaced by the door pages and the `/services` hub. The `services` table keeps its rows, because `projects.service_id` points at them; nothing renders them. All permanent (308); see the redirect map | 7 Nov 2026 | `next.config.ts` |
 | Service pages | `/services` is the hub: the three door pages, new marketplace builds, the offer ladder and the market pages, with no database grid. A door page (`kind: 'offer'` in `src/data/solutions.ts`) sells steps of the offer ladder at the published prices, and the site's links to it use its `nav_label` as anchor text: the hero, the homepage cards, the footer, `/services` and llms.txt | 7 Nov 2026 | `src/data/offer.ts` (`DOORS`), `src/data/siteNav.ts` |
+| Additive only | New work adds pages; it does not reword, restructure or remove what a published page shows. New links to new pages may be added to existing pages (footer, menu, the /insights and /services lists) without changing their words. A change to an existing page needs the owner's explicit approval | 30 Nov 2026 | owner decision |
+| Guides on two sites | Developer how-to fixes for a specific error stay on sameemamjad.com/guides (eleven live on 30 Nov 2026). A thedevorax.tech guide (`kind: 'guide'`) only covers a topic none of those guides covers, and links to them rather than repeating them | 30 Nov 2026 | `src/data/insights.ts` |
+| Free tools | `/tools/{slug}`: deterministic, in the browser, no sign-up, no email, rules printed on the page. What a visitor enters is not sent to DevoraX; each widget carries `data-clarity-mask="true"`; no analytics event is sent from a tool, so the privacy page needs no entry for them. No cost calculators: no build price ladder exists for one to compute honestly | 30 Nov 2026 | `src/data/tools.ts`, `src/components/tools/` |
+| Door pages beyond the three | Offer pages that are not in `DOORS` (moving off a builder's backend, Stripe Connect, taking over an app) are listed on `/services` ("More specific situations") and in the footer by `MORE_OFFER_LINKS`; the homepage hero keeps three doors | 30 Nov 2026 | `src/data/siteNav.ts` |
 | Studio profiles (`sameAs`) | None for now: the owner removed `linkedin.com/company/devorax` and `github.com/devorax` from `ORG_PROFILES`. The Organization carries no `sameAs` until the studio has profiles it runs; /contact offers Sameem's own LinkedIn instead | 14 Oct 2026 | `src/data/brand.ts` |
 
 ## What the code does
@@ -67,7 +71,8 @@ itself as ineligible (§7.1.10).
 **Page types.**
 - Door pages, `/solutions/{slug}` with `kind: 'offer'`: `lovable-app-to-app-store`, `sharetribe-developers` and `fix-vibe-coded-app`. Rendered by `src/components/seo/offer-page.tsx`, with the terms block from `src/data/terms.ts` and two links to `/book?from={slug}`.
 - Vertical pages, `/solutions/{slug}` without a kind: the marketplace hub and its market pages, each built on named work. Rendered by `src/components/seo/solution-page.tsx`.
-- Research articles and checklists, `/insights/{slug}` (`src/data/insights.ts`); a checklist has `kind: 'checklist'`.
+- Research articles, checklists and guides, `/insights/{slug}` (`src/data/insights.ts`); a checklist has `kind: 'checklist'`, a guide `kind: 'guide'` (rendered by `src/components/seo/guide-article.tsx`: contents list, numbered steps, code examples with a copy button, callouts, dated sources, "when to bring in an engineer" and "read next").
+- Free tools, `/tools` and `/tools/{slug}` (`src/data/tools.ts` for the copy, `src/components/tools/registry.tsx` for the widget). Statically generated; WebApplication JSON-LD, free, no ratings.
 - Project pages, `/projects/{id}`, from the projects table plus `src/data/caseStudyContent.ts`; indexable only on the allowlist above.
 
 **Accessibility and extraction.** Every page has exactly one
@@ -128,6 +133,18 @@ record it in the redirect map below.
 1. Add an `INSIGHTS` entry in `src/data/insights.ts` with `kind: 'checklist'`. Each item (`id`, `group`, `check`, `why`, `test`) renders at `#item-{id}` and each group at `#group-{group name, lowercased and hyphenated}`; other pages link to those anchors, so never change an item's `id`. A section with an `id` renders at `#{id}`.
 2. Give it its own `updated`: the byline, the Article schema and the sitemap use it, so the research articles keep their dates.
 3. `/insights` labels it "N checks · checklist"; the sitemap, llms.txt and `/book?from={slug}` pick it up from `INSIGHTS`. Run the checks, deploy, then `npm run indexnow`.
+
+### Adding a guide
+
+1. Add an `INSIGHTS` entry with `kind: 'guide'` in the shape `GuideInsight` documents: every section has an `id`; code goes in `code` or a step's `code` (never in body text); `sources` lists each official page with the date it was read; `get_help` names the one DevoraX page that sells the matching work; `related` holds paths on this site (the build stops if one doesn't exist, `src/lib/siteLinks.ts`). It must be a literal inside the `INSIGHTS` array, because the audits read that literal without compiling (`scripts/lib/read-data.mjs`).
+2. Check sameemamjad.com/guides first: if a guide there answers the same question, link to it instead.
+3. Run every SQL or code example before publishing it. `npm run audit:content` applies the price rule to guides, and `audit:rendered` treats guide pages as offer surfaces.
+
+### Adding a tool
+
+1. Add the copy to `TOOLS` in `src/data/tools.ts` (title of 50 characters or fewer, description 120 to 155, summary, sections, limitations, `get_help`, `related`, dates) and the client component to `src/components/tools/registry.tsx` under the same slug. A slug with one and not the other renders a 404.
+2. Mark the widget's root `data-clarity-mask="true"`, keep everything in the browser, and print every rule the tool applies on its page.
+3. The sitemap (`insights.xml`), llms.txt, the footer and `/book?from=tool-{slug}` pick it up from `TOOLS`.
 
 ### Adding a third-party price
 

@@ -13,6 +13,7 @@ import { PrivacyChoicesButton } from '@/components/ui/privacyChoicesButton';
 import { BRAND_FACTS, ENTITY_STATEMENT, ORG_PROFILES } from '@/data/brand';
 import {
   DOOR_LINKS,
+  MORE_OFFER_LINKS,
   MARKETPLACE_LINK,
   WORK_LINKS,
   COMPANY_LINKS,
@@ -80,7 +81,7 @@ export function SiteFooter() {
               Services
             </h2>
             <ul className="space-y-3">
-              {[...DOOR_LINKS, MARKETPLACE_LINK].map((l) => (
+              {[...DOOR_LINKS, ...MORE_OFFER_LINKS, MARKETPLACE_LINK].map((l) => (
                 <li key={l.href}>
                   <Link href={l.href} className={linkClass}>
                     {l.anchor}

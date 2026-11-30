@@ -9,6 +9,7 @@
  * not render gets. Copy typed straight into page and component files (never in
  * the data files) is caught here and nowhere else.
  */
+import { extract } from './read-data.mjs';
 import {
   findHits,
   findAllow,
@@ -190,6 +191,24 @@ const typesOf = (node) => [].concat(node['@type']);
 /* ───────────────────────── page classes ───────────────────────── */
 
 /**
+ * The guides' and checklists' paths (`kind: 'guide'` or `'checklist'` in
+ * src/data/insights.ts), read from the data file so a new one is an offer
+ * surface without editing this list. If
+ * the file cannot be read (the self-test runs without it), the set is empty.
+ */
+const GUIDE_PATHS = (() => {
+  try {
+    return new Set(
+      extract('src/data/insights.ts', 'INSIGHTS')
+        .filter((i) => i && (i.kind === 'guide' || i.kind === 'checklist'))
+        .map((i) => `/insights/${i.slug}`)
+    );
+  } catch {
+    return new Set();
+  }
+})();
+
+/**
  * Pages where DevoraX states its own prices, so where the price and parity
  * rules read the whole text: the home page, the pricing and services pages, the
  * contact and booking pages, every door and vertical page, the checklist that
@@ -200,6 +219,9 @@ export const isOfferSurface = (path) =>
   /^\/(?:pricing|services|contact|book)$/.test(path) ||
   /^\/solutions\/[^/]+$/.test(path) ||
   path === '/insights/vibe-coded-app-security-checklist' ||
+  // 30 Nov 2026: the guides and the free tools close with a priced step too.
+  GUIDE_PATHS.has(path) ||
+  /^\/tools(?:\/[^/]+)?$/.test(path) ||
   path === '/llms.txt';
 
 /** Portfolio and offer pages, as opposed to the research articles and the glossary. */

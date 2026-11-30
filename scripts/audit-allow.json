@@ -16,6 +16,14 @@
       "reason": "The insights list names the article by its title and prints its summary; the figure is that article's topic, not a DevoraX price.",
       "approver": "unreviewed",
       "date": "2026-11-16"
+    },
+    {
+      "where": "/insights/app-handover-checklist",
+      "sentence": "$3,000 MVP Budget",
+      "rule": "price",
+      "reason": "The 'More from DevoraX Insights' list names another article by its title, 'What a $3,000 MVP Budget Actually Gets You'; the figure is that article's topic, not a DevoraX price. Same case as the security checklist's entry.",
+      "approver": "unreviewed",
+      "date": "2026-11-30"
     }
   ]
 }

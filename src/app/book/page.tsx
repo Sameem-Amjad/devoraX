@@ -7,6 +7,7 @@ import { allInsightSlugs } from "@/data/insights";
 import { allSolutionSlugs } from "@/data/solutions";
 import { NEXT_START_TERM_ID, TERMS } from "@/data/terms";
 import type { BookingPages } from "@/lib/booking/attribution";
+import { TOOLS } from "@/data/tools";
 import { InlineText } from "@/components/seo/rich-text";
 import { JsonLd } from "@/components/seo/structured-data";
 import { TermAnswer } from "@/components/seo/terms-block";
@@ -80,6 +81,7 @@ const DUNS_LINE =
 const BOOKING_PAGES: BookingPages = {
   solutions: allSolutionSlugs(),
   insights: allInsightSlugs(),
+  tools: TOOLS.map((t) => t.slug),
 };
 
 /* Every other content page on the site emits a BreadcrumbList; this one did

@@ -159,6 +159,15 @@ export type OfferSolution = {
    * the Offer schema still reads each step's schemaPrice.
    */
   price_notes?: Partial<Record<OfferStepId, string>>;
+  /**
+   * The subtitle's price sentence and the /services card's price line, when the
+   * line generated from offer_steps would lead with the wrong number: the
+   * Stripe Connect page sells the Payments step, whose generated line leads
+   * with checkout's $1,200, while the page is about Connect payouts from
+   * $2,400. Ladder numbers only, with the audit's credit stated; the Offer
+   * schema still reads each step's schemaPrice.
+   */
+  price_line?: string;
   /** Two to four sentences: the job, the price and the first step, true on its own. */
   hero_answer: string;
   /**
@@ -2096,7 +2105,1045 @@ export const SOLUTIONS: Solution[] = [
       "href": "#sample-report"
     },
     "updated": "2026-11-11T00:00:00.000Z"
-  }
+  },
+  {
+    "kind": "offer",
+    "role": "offer",
+    "slug": "stripe-connect-marketplace-payments",
+    "primary_keyword": "lovable stripe connect",
+    "secondary_keywords": [
+      "base44 stripe connect",
+      "stripe connect for marketplaces",
+      "stripe connect marketplace fees",
+      "stripe connect payout countries",
+      "stripe connect express vs standard"
+    ],
+    "nav_label": "Stripe Connect for Marketplaces",
+    "h1": "Stripe Connect for marketplaces built with Lovable, Base44, Bolt, Replit or custom code",
+    "title": "Lovable Stripe Connect for Marketplace Payouts",
+    "meta_description": "Stripe Connect payouts to sellers for marketplaces built with Lovable, Base44, Bolt or Replit, set up in your own Stripe account. From $2,400.",
+    "subtitle_lead": "Seller onboarding, your platform fee, payouts, refunds and disputes, wired through Stripe Connect in your own Stripe account, for a marketplace that already runs on its own code. Connect payouts are two weeks of our work; checkout and subscriptions alone are one.",
+    "offer_steps": [
+      "audit",
+      "payments"
+    ],
+    "price_notes": {
+      "audit": "$400, credited to the Payments step if you go ahead · skipped when the free call shows the rest of your app is sound",
+      "payments": "Connect payouts to sellers from $2,400 (two weeks of our work) · checkout and subscriptions alone from $1,200 (one week)"
+    },
+    "hero_answer": "DevoraX sets up Stripe Connect payouts to sellers for marketplaces built with Lovable, Base44, Bolt, Replit or custom code: seller onboarding, a platform fee worked out on the server, refunds that take the seller's share back, and the webhooks that keep your records in step with Stripe, in your own Stripe account by default. Connect payouts start from $2,400, two weeks of our work; if what you need is checkout or subscriptions, the Payments step starts from $1,200. For an app that already exists, the $400 audit comes first unless the free 30-minute call shows the rest of the app is sound, and the $400 is credited to the Payments step if you go ahead. We have no Stripe Connect payouts build to show you yet; [what we can show instead](#cant-show-yet) is further down.",
+    "key_points": [
+      {
+        "heading": "Money rules on the server",
+        "body": "Your platform fee, each seller's share and every refund amount are worked out in server code from your own order records, never from numbers the browser sends."
+      },
+      {
+        "heading": "Your Stripe, your sellers",
+        "body": "The Connect platform is your own Stripe account by default, so your connected sellers, their payout history and the keys stay with your business after handover."
+      },
+      {
+        "heading": "Failures tested, not just sales",
+        "body": "Before anything goes live, a refund, a dispute and a failed payout are run in Stripe's sandbox, as well as a successful sale and a seller's onboarding."
+      }
+    ],
+    "triggers": [
+      "Your marketplace takes payments, but every sale lands in your own Stripe balance and you pay sellers by hand, or haven't started paying them yet.",
+      "You asked Lovable or Base44 to add Stripe Connect. Sellers get through onboarding, yet their payouts stay switched off and nobody can tell you which requirement is missing.",
+      "A buyer was refunded and the seller kept their share anyway, so the refund came out of your platform's balance.",
+      "A chargeback or a seller's negative balance landed on your account, and only then did you find out who carries that risk.",
+      "Your commission is calculated in the browser, and you suspect a buyer could change it before paying.",
+      "Some sellers bank in another country, and you need to know whether Stripe can pay them before anyone writes code.",
+      "You're adding an iOS app and can't tell whether Apple will make buyers pay sellers through in-app purchase."
+    ],
+    "process": [
+      {
+        "heading": "A free call about how money moves today",
+        "body": "Tell us who pays, who is owed what and when, where your sellers bank, and what the app runs on: Lovable, Base44, Bolt, Replit, or code a developer wrote. If a hosted marketplace engine would carry your model with less risk, or you only need checkout, we say so on the call."
+      },
+      {
+        "heading": "The $400 audit, when the app already exists",
+        "body": "Connect code sits on top of the rest of the app: its sign-in, its database rules and its order records. So for an app that already exists, we read the code first, unless the call shows the rest is sound. The audit reviews your code, database security, payments, hosting and store readiness, and for a marketplace the payments part follows a test sale from checkout to the seller's share. You keep the written report whatever you decide. It is an engineering review, not a security certification. The $400 is credited to the Payments step if you go ahead, and [the terms below](#terms) say when the report arrives."
+      },
+      {
+        "heading": "A written quote that settles the funds flow",
+        "body": "Before any code, the quote sets out the decisions this page describes: the charge type, how connected accounts are configured, who carries refunds, disputes and negative balances, when sellers are paid and which countries they bank in. You make the business calls; we show you what Stripe's docs say each one commits you to. The quote states the number of weeks before work starts, and if the work runs over, [the overrun term below](#terms-overrun) applies."
+      },
+      {
+        "heading": "Built and tested in your own Stripe sandbox",
+        "body": "We build in a sandbox of your own Stripe account: seller onboarding, the platform fee, the webhook handlers for your platform and for connected accounts, refunds that reverse transfers, and the payout schedule. Then we run the failures as well as the sale. A refund, a dispute, a seller whose verification is incomplete and a failed payout are each triggered in the sandbox, and the app has to end up in the right state every time."
+      },
+      {
+        "heading": "One real sale in live mode, then handover",
+        "body": "Test mode proves the code, not the live setup: live keys, products and webhook endpoints are separate, and an endpoint's signing secret differs between test and live. So before launch, one real purchase goes through in live mode and is refunded, as the [live-mode check](/insights/vibe-coded-app-security-checklist#item-live-mode) in our checklist describes. You get the code, the Stripe setup in your own account, and notes on which events the app listens to and why."
+      }
+    ],
+    "sections": [
+      {
+        "id": "builders",
+        "heading": "Can Lovable, Base44, Bolt or Replit set up Stripe Connect for my marketplace?",
+        "body": "They can write Connect code when you ask, but none of them sets up Connect for you as a built-in feature. As of 30 November 2026, Lovable's [payments docs](https://docs.lovable.dev/features/payments) and its page on [connecting your own Stripe account](https://docs.lovable.dev/integrations/stripe) describe one-time payments and subscriptions paid into your own account, and neither mentions Stripe Connect or paying sellers. Bolt's [Stripe help page](https://support.bolt.new/integrations/stripe) covers one-time payments and subscriptions, with Bolt registering the webhook endpoint and verifying signatures for you, and doesn't mention Connect either. Replit's [Stripe docs](https://docs.replit.com/features/monetization/stripe-payments) mention Connect once, to warn that \"certain Connect flows\" can't be tested in its sandboxes.\n\nBase44 goes furthest. Its [payments docs](https://docs.base44.com/documentation/setting-up-your-app/setting-up-payments) include an example prompt for a basic Stripe Connect marketplace, with sellers connecting their own Stripe accounts and an optional platform fee, and add that \"Stripe Connect is more advanced and may require additional setup or approval from Stripe.\" An example prompt gets you code. It doesn't decide which charge type you need, who pays when a buyer disputes a charge, or what happens to a seller's share after a refund, and the code follows whichever answer the model assumed.\n\nSo a Lovable Stripe Connect integration, or a Base44 one, is code like the rest of your app and can be checked the same way. A prompt asks for the visible parts, an onboarding button and a checkout that takes a fee; [what goes wrong](#failure-modes) below lists the parts that are easy to leave out."
+      },
+      {
+        "id": "custom-or-hosted",
+        "heading": "When is a custom Stripe Connect build the right call, and when is a hosted marketplace engine safer?",
+        "body": "Marketplace money movement is a state machine: commissions, held funds, refunds, disputes and payouts across borders. Stripe Connect moves the money and collects what it needs to verify your sellers, but your code still decides who is owed what, when, and what happens when a sale is reversed. A hosted engine such as Sharetribe ships that code as its transaction process. That is why [our multi-vendor marketplace page](/solutions/multi-vendor-marketplace-development) calls reimplementing marketplace money movement \"a poor trade without a reason\", and the advice stands: if your model fits a hosted engine, use it.\n\nA custom Connect build is the right call in three situations. Your marketplace already runs on its own code, built with Lovable, Base44, Bolt, Replit or by a developer, and moving to a hosted engine would mean rebuilding the product your users know. Your money flow is one a template won't carry, such as one checkout split across several sellers, a deposit released on completion, or payouts tied to milestones. Or you need to own every line of the payment code, because an acquirer, an investor or your own developers will have to read it.\n\nIt is the wrong call when what you already run handles payouts, such as a Sharetribe marketplace whose built-in Stripe payouts reach your sellers ([Sharetribe Developers](/solutions/sharetribe-developers#payouts) explains them), or when the only seller is you, which makes it checkout rather than Connect."
+      },
+      {
+        "id": "charge-types",
+        "heading": "Destination charges, separate charges and transfers, or direct charges: which fits my marketplace?",
+        "body": "The charge type decides whose balance a sale lands in, who pays Stripe's fees, and whose balance a refund or a dispute comes out of. As of 30 November 2026, Stripe's [charge types guide](https://docs.stripe.com/connect/charges) describes three, summarised in the table. Stripe says separate charges and transfers \"require a more complex Connect integration\", and that \"Direct charges aren't recommended for legacy v1 Express and Custom accounts\".\n\nOur judgement, not a Stripe rule: a marketplace with one seller per order and your brand at checkout usually fits destination charges. One basket across several sellers, or a payout decided after the sale, needs separate charges and transfers. Direct charges fit a software platform whose sellers bill their own customers, rather than a marketplace where buyers buy through you.\n\nOne parameter changes more than its name suggests. With on_behalf_of, the connected account becomes the settlement merchant: the charge settles in the seller's country, uses that country's fees and the seller's statement descriptor, and pays out on the seller's schedule. Without it, your platform is the settlement merchant. Stripe's [destination charges guide](https://docs.stripe.com/connect/destination-charges) adds that if your platform and a connected account aren't in the same region, you must make the connected account the settlement merchant with on_behalf_of, with certain exceptions. Changing the charge type on a live marketplace is a data and flow migration, not a patch, so it is the first decision in the quote.",
+        "table": {
+          "caption": "Stripe Connect's three charge types for a marketplace, from Stripe's charge types guide (read 30 November 2026)",
+          "headers": [
+            "Charge type",
+            "How the money moves",
+            "Whose balance pays Stripe's fees, refunds and disputes",
+            "Fits, in Stripe's examples"
+          ],
+          "rows": [
+            [
+              "Destination charges",
+              "The buyer is charged on your platform, the funds go straight to one seller's connected account, and your application fee comes back to you",
+              "Your platform's",
+              "A marketplace where customers buy from the platform, one seller per sale: rideshare, home rental, a contractor marketplace"
+            ],
+            [
+              "Separate charges and transfers",
+              "The buyer is charged on your platform, and you transfer to one or more sellers afterwards",
+              "Your platform's",
+              "One payment split across several sellers, a seller not known when the buyer pays, or transfers made before payment"
+            ],
+            [
+              "Direct charges",
+              "The buyer is charged on the seller's connected account, and your platform can take an application fee",
+              "The seller's: refunds and chargebacks reduce the connected account's balance",
+              "A software platform whose sellers transact with their own customers; the seller's account needs card payments enabled"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "express-vs-standard",
+        "heading": "Stripe Connect Express vs Standard: which account type should my marketplace use?",
+        "body": "For a new platform, neither, in the sense most tutorials mean. As of 30 November 2026, Stripe's [page on connected account types](https://docs.stripe.com/connect/accounts) is marked as a deprecated feature that \"applies only to platforms that already use legacy connected account types\". New platforms are pointed to the [Accounts v2 API](https://docs.stripe.com/connect/accounts-v2), and existing integrations to [controller properties](https://docs.stripe.com/connect/migrate-to-controller-properties). Published guides haven't all caught up: a Lovable Stripe Connect guide read on 30 November 2026 still calls Express accounts \"the right choice for most Lovable marketplaces\" ([RapidDev's guide](https://rapidevelopers.com/lovable-integration/stripe-connect)), and code generated from advice like that may create the legacy type.\n\nThe question behind Express vs Standard hasn't gone away; it is now asked one setting at a time. Who is liable when a seller's balance goes negative? Who pays Stripe's fees? Who collects the seller's verification details? Which Stripe dashboard does the seller get, if any? The table shows how Stripe maps the two legacy types onto those settings. In Accounts v2, one account object takes configurations instead: merchant to accept payments, customer to be charged as a customer, and recipient to receive transfers, which Stripe says is \"required to use indirect charges\", the charges made on your platform, such as destination charges.\n\nTwo choices can't be undone. Stripe says \"After you create a connected account, you can't change its type\", and \"You can't change the controller.stripe_dashboard.type of an existing connected account.\" A marketplace that onboarded its first sellers with the wrong setup may have to onboard them again, so this is decided in the quote, before the first real seller signs up.",
+        "table": {
+          "caption": "How Stripe maps the legacy Standard and Express account types onto controller properties (Stripe's account types and controller properties docs, read 30 November 2026)",
+          "headers": [
+            "What it decides",
+            "Controller property",
+            "Standard (legacy)",
+            "Express (legacy)"
+          ],
+          "rows": [
+            [
+              "Who is liable for a seller's negative balance",
+              "controller.losses.payments",
+              "Stripe",
+              "Your platform"
+            ],
+            [
+              "Who pays Stripe's fees",
+              "controller.fees.payer",
+              "The seller's account",
+              "Your platform"
+            ],
+            [
+              "Who collects the seller's verification details",
+              "controller.requirement_collection",
+              "Stripe",
+              "Stripe"
+            ],
+            [
+              "Which dashboard the seller gets",
+              "controller.stripe_dashboard.type",
+              "The full Stripe Dashboard",
+              "The Express Dashboard"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "refunds-disputes",
+        "heading": "Who pays for refunds, disputes and negative balances on a Connect marketplace?",
+        "body": "With destination charges or separate charges and transfers, your platform does, unless your code takes the seller's share back. As of 30 November 2026, Stripe's [destination charges guide](https://docs.stripe.com/connect/destination-charges) says that by default the seller keeps the transferred funds when you refund a destination charge. To pull them back, the refund sets reverse_transfer, and to give up your own fee as well, refund_application_fee. Stripe adds: \"If the refund results in the entire charge being refunded, the entire transfer is reversed. Otherwise, a proportional amount of the transfer is reversed.\"\n\nBalances run out. Stripe's [charge types guide](https://docs.stripe.com/connect/charges) says that if the balance a refund draws on is too low, the refund goes pending, and if it is still too low 45 days after you create it, the refund fails with insufficient_funds. On a destination charge, a refund that also tries to reverse the seller's transfer when the seller's balance is too low \"returns an error instead of creating a refund with pending status\", so the app has to handle that error rather than tell the buyer the refund went through.\n\nDisputes follow the charge type too. Stripe's [Connect disputes page](https://docs.stripe.com/connect/disputes) says that on destination charges and separate charges and transfers, with or without on_behalf_of, Stripe debits the dispute amount and fees from your platform. You can reverse the seller's transfer: straight away if you accept the dispute or, if you challenge it, only once you have lost. On a direct charge, Stripe tries the seller's balance first, and if it can't debit the amount, liability depends on who is responsible for negative balances, the losses setting in [the account types answer](#express-vs-standard). For legacy Express and Custom accounts, Stripe's [account types table](https://docs.stripe.com/connect/accounts) puts fraud and dispute liability on the platform.\n\nSo write down, before launch, when your seller terms let you take a share back, and have a lawyer read those terms. The code can only enforce a rule your terms already state."
+      },
+      {
+        "id": "onboarding",
+        "heading": "What do sellers go through before they can be paid?",
+        "body": "Stripe's verification, often called KYC: identity and business details and a bank account, collected before Stripe enables payouts. As of 30 November 2026, Stripe's [onboarding guide](https://docs.stripe.com/connect/onboarding) offers three ways to collect them: Stripe-hosted onboarding, an embedded onboarding component inside your app, or your own forms through the API. It recommends hosted or embedded onboarding because they \"automatically update to handle changing requirements\"; with your own forms, it says to review the requirements \"at least every 6 months\". We use hosted or embedded onboarding unless you have a strong reason not to.\n\nHosted onboarding runs through Account Links, which have sharp edges. Stripe's [hosted onboarding guide](https://docs.stripe.com/connect/hosted-onboarding) says \"You can only use each temporary Account Link URL once\" and \"Don't email, text, or otherwise send account link URLs outside of your platform application.\" A link that has expired, was already visited, or was opened by a messaging app's preview sends the seller to your refresh address, which has to create a fresh link. The return address carries no state, so the app retrieves the account and checks what Stripe still needs, rather than assuming onboarding finished.\n\nVerification doesn't end at sign-up. Stripe can ask for more later, and \"If the account contains any currently_due fields when the current_deadline arrives, the corresponding functionality is disabled and those fields are added to past_due.\" That is how a seller who finished onboarding last month finds payouts switched off today. The fix is to listen for account.updated, show the seller what is due before the deadline, and send them back through onboarding."
+      },
+      {
+        "id": "payouts",
+        "heading": "When do sellers get paid, and can we hold the money until delivery?",
+        "body": "By default, Stripe pays connected accounts on a daily rolling basis, and a platform can set each schedule to manual, daily after a delay, weekly or monthly ([Stripe's payout schedules](https://docs.stripe.com/connect/manage-payout-schedule), read 30 November 2026). With manual payouts, Stripe's [manual payouts page](https://docs.stripe.com/connect/manual-payouts) lets you hold a seller's funds for up to 2 years in the United States, 10 days in Thailand and 90 days in every other country. With destination charges or separate charges and transfers, you can also keep funds in your platform balance and transfer them later, which is how a marketplace can pay a seller only once the buyer confirms delivery.\n\nOnce a payout is sent, Stripe says standard payouts typically arrive 1 to 2 business days later ([connected account payouts](https://docs.stripe.com/connect/payouts-connected-accounts)). A failed payout disables the seller's bank account for payouts until the seller updates it, so the app should tell the seller rather than let the money sit. Payout events are their own kind: whichever version of Stripe's accounts API you use, payouts send only the older v1 events, payout.created, payout.updated, payout.paid and payout.failed, and a webhook handler written only for checkout won't be listening for them.\n\nHolding funds is also a legal question. How long you may hold a seller's money, and whether doing it makes you a payment business that needs a licence, depends on where you and your sellers are: ask a lawyer before you design around it."
+      },
+      {
+        "id": "countries",
+        "heading": "Which countries can Stripe Connect pay sellers in?",
+        "body": "It depends on where your platform is, as well as where your sellers are. As of 30 November 2026, Stripe's [cross-border payouts page](https://docs.stripe.com/connect/cross-border-payouts) says platforms in the United States, the United Kingdom, the EEA, Canada or Switzerland can transfer to connected accounts in any of those regions. Outside them, Stripe says to contact its sales team or use Global Payouts. Cross-border payouts work with separate charges and transfers or destination charges made without on_behalf_of, and with top-ups and transfers, and they aren't available for accounts under the recipient service agreement.\n\nFor example, a platform in Ireland can pay a seller in Canada this way, but a seller in Brazil or Thailand needs another route, through Stripe's sales team or Global Payouts. Before any code, we set your sellers' countries against your platform's region and tell you which route each one needs.\n\nGlobal Payouts and other payment providers, such as PayPal or Adyen for Platforms, are compared in [the payout routes table on our Sharetribe page](/solutions/sharetribe-developers#payments); the questions further down say where we stand on them."
+      },
+      {
+        "id": "fees",
+        "heading": "What are Stripe Connect's marketplace fees, and how should our platform fee work?",
+        "body": "Stripe's own fees vary by country and by your contract with Stripe, so read them on [Stripe's Connect pricing page](https://stripe.com/connect/pricing) and in your own Stripe Dashboard rather than in a blog post, ours included. Two parts are easy to miss: card processing on each sale, and Connect's own fees for paying out sellers. Whether your platform or the seller pays Stripe's fees depends on the charge type and on the fees setting in [the account types answer](#express-vs-standard).\n\nYour platform fee is yours to set, and Stripe gives you two ways to take it on a destination charge ([destination charges guide](https://docs.stripe.com/connect/destination-charges), read 30 November 2026). With application_fee_amount, the full amount goes to the seller and your fee comes back to your platform; the fee is \"capped at the total transaction amount\", is in the charge's currency, and your platform pays Stripe's processing fee out of its share. With transfer_data[amount], you state instead how much the seller receives, and the rest stays in your platform's balance.\n\nEither way, the fee is calculated on your server, from the order and your commission rule, and stored on the order beside the seller's share. That stored figure is what a refund, a dispute and your accounting all read later. Decide three things before launch: who absorbs Stripe's processing fee, whether you give up your fee when a buyer is refunded, and what a seller sees as their earnings for each sale."
+      },
+      {
+        "id": "failure-modes",
+        "heading": "What goes wrong in AI-built marketplace payments?",
+        "body": "Mostly the parts nobody sees in a demo. The table lists the failures we look for first, what each looks like from your side, and the fix. Two of them have their own guides on Sameem's site: [the webhook signature error](https://sameemamjad.com/guides/stripe-webhook-no-signatures-found-matching-expected-signature) and [paid on Stripe, still locked out](https://sameemamjad.com/guides/stripe-payment-succeeded-but-no-access). Our [security checklist](/insights/vibe-coded-app-security-checklist#group-payments) has a test you can run yourself for each Payments check.\n\nMost of these are targeted fixes: a missing transfer reversal, a missing webhook, a broken refresh link for onboarding, an endpoint listening to the wrong account. Two are not. The wrong charge type for your business model, or sellers onboarded on account settings that block what you need, mean migrating data and flows. The audit says which of the two you have before anything is priced.\n\nWho can read which order line and payout record is a database question as much as a Stripe one, covered in [Supabase RLS for a multi-vendor marketplace](/insights/supabase-rls-multi-vendor-marketplace).",
+        "table": {
+          "caption": "Failures to look for first in AI-built marketplace payments, with the fix Stripe's docs point to (read 30 November 2026)",
+          "headers": [
+            "What goes wrong",
+            "What you see",
+            "The fix"
+          ],
+          "rows": [
+            [
+              "The commission or the price is calculated in the browser",
+              "Nothing, until a buyer edits the request and pays less, or a seller's share comes out wrong",
+              "Work out the price, the fee and the seller's share on the server from your own records ([checklist test](/insights/vibe-coded-app-security-checklist#item-server-prices))"
+            ],
+            [
+              "Webhooks aren't verified",
+              "Anyone who finds the address can send a fake payment event",
+              "Verify Stripe's signature on the raw request body before acting on it ([checklist test](/insights/vibe-coded-app-security-checklist#item-webhook-signature))"
+            ],
+            [
+              "Webhooks aren't idempotent",
+              "A resent event creates a second order or pays a seller twice",
+              "Record each event's id and skip one already processed: Stripe says the same event can arrive more than once, and out of order ([checklist test](/insights/vibe-coded-app-security-checklist#item-webhook-duplicates))"
+            ],
+            [
+              "Connected-account events never arrive",
+              "Sellers' verification changes and failed payouts never reach your app",
+              "A webhook endpoint scoped to connected accounts, which receives account.updated and payout events, each carrying the seller's account id ([Stripe's Connect webhooks](https://docs.stripe.com/connect/webhooks))"
+            ],
+            [
+              "Test and live events are mixed",
+              "Test sellers or test sales turn up in live data",
+              "Check each event's livemode flag: Stripe says Connect's production webhook URLs receive both live and test events"
+            ],
+            [
+              "Refunds don't reverse transfers",
+              "The buyer is refunded, the seller keeps their share and your balance pays",
+              "Refund with reverse_transfer, and decide whether to set refund_application_fee"
+            ],
+            [
+              "Onboarding links are emailed or reused",
+              "Sellers hit an expired link and give up",
+              "Create a fresh Account Link inside the app each time, and handle the refresh address"
+            ],
+            [
+              "Orders or access granted on the success page",
+              "Orders go missing when a buyer closes the tab, and anyone can open the page",
+              "Fulfil from the webhook or a server-side check with Stripe ([checklist test](/insights/vibe-coded-app-security-checklist#item-access-from-webhook))"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "mobile-app",
+        "heading": "What changes when the marketplace gets an iOS and Android app?",
+        "body": "Less than founders fear, for most marketplaces. As of 30 November 2026, Apple's [App Review Guidelines](https://developer.apple.com/app-store/review/guidelines/) (last updated 16 October 2026) say that for \"physical goods or services that will be consumed outside of the app, you must use purchase methods other than in-app purchase\" (3.1.3(e)). Buyers paying a seller for a product, a stay, a repair or a lesson given in person can pay through Stripe in the app, and Connect pays the seller as it does on the web.\n\nDigital things are different. Guideline 3.1.1 says \"If you want to unlock features or functionality within your app ... you must use in-app purchase\", so a paid seller plan or a featured-listing boost sold inside the iOS app falls under in-app purchase. On the US storefront, 3.1.1(a) also allows a link to your web checkout, and whether an app can rely on that link alone is App Review's call. Real-time services delivered through the app need a closer read: 3.1.3(d) allows other payment methods for services between two people and requires in-app purchase for one-to-few and one-to-many services. Google Play's payments policy draws a similar line, and [Lovable App to the App Store](/solutions/lovable-app-to-app-store#in-app-purchase) sets out both stores' rules. As of November 2026, Base44's payments docs say its apps don't support Apple's or Google's in-app purchase yet, which rules out that route for digital features in a Base44 store app for now.\n\nSeller onboarding changes shape too. Account Links must stay inside your app and, in live mode, the return address must be HTTPS, so a seller onboarding from the phone goes to Stripe in a browser and comes back through a web page or a link that opens the app; we build that path and test it on a real device. The iOS and Android launch itself is a separate step, from $2,400, in which we prepare the app against Apple's and Google's guidelines, submit it and answer the reviewers. The stores decide approval."
+      },
+      {
+        "id": "cant-show-yet",
+        "heading": "What can you show us, and what can't you show yet?",
+        "body": "We have no Stripe Connect payouts to show you: no project we can point to pays sellers through Connect, Global Payouts or another payout gateway, and there is no public Connect demo to click through. So this page sets out the decisions in detail instead, each linked to Stripe's own docs, and you can check our reasoning before paying for any of it.\n\nThe cards below show the Stripe work around it, each with a line saying whose work it was: billing with verified, idempotent webhooks on a live product, prices set by the database on a two-sided marketplace, a demo of Stripe plans in test mode, and Stripe subscription billing Sameem automated on a marketplace backend as an engineer at Webrange Solutions. [Our Fiverr record](/reviews) is a 5.0 rating across 50+ projects since January 2022, and one review there is about Stripe work. If you would rather hire someone with a Connect marketplace to show, that is a fair reason to, and the decisions on this page are the questions to ask them."
+      },
+      {
+        "id": "cost",
+        "heading": "What does Stripe Connect cost with us, and what changes the quote?",
+        "body": "Connect payouts to sellers start from $2,400, two weeks of our work. Checkout and subscriptions alone, for a marketplace that charges sellers a membership or a shop with one seller, start from $1,200, one week. Both are billed weekly, in advance, in $1,200 weeks, and the written quote states the number of weeks before work starts. For an app that already exists, the $400 audit comes first unless the free call shows the rest of the app is sound, and it is credited to the Payments step if you go ahead.\n\nThe quote grows with the money flow, not with the number of screens. What moves it above the starting price: separate charges and transfers for baskets across several sellers, sellers in more than one region, onboarding from a mobile app as well as the web, a live marketplace whose sellers are on legacy account types or the wrong charge type, and payout rules tied to delivery or milestones. If the work then takes longer than the written quote estimated, we finish the agreed scope at no extra cost, as [the overrun term below](#terms-overrun) says.\n\nCompare quotes on the total for your scope, and on the answers to five questions. Which charge type, and why? Who carries refunds, disputes and negative balances? How do sellers onboard, and what happens when Stripe asks them for more? Which webhook events will the app handle, for the platform and for connected accounts? And which Connect build can they show you, and whose work was it?"
+      }
+    ],
+    "proof": [
+      {
+        "type": "asset",
+        "href": "/insights/vibe-coded-app-security-checklist#group-payments",
+        "label": "The Payments checks in our launch checklist",
+        "what_it_proves": "Six checks with a test for each, from verifying webhook signatures to deciding prices on the server, that you can run on your own app before you pay anyone."
+      },
+      {
+        "type": "project",
+        "project_id": 33,
+        "name": "ConstrAction",
+        "role": "A client hired DevoraX through its Fiverr profile, which is in Sameem's name, and Sameem built it as the full-stack engineer: a bilingual contract generator for Quebec contractors on Next.js 15, Supabase and Stripe.",
+        "what_it_proves": "Stripe billing on a live product, a one-off payment per contract and an unlimited monthly plan, with webhook events verified, processed idempotently and kept as an entitlement record the paywall reads on the server: the same handling a marketplace's Connect events need.",
+        "figures": [
+          "Live at constraction.ca",
+          "Demo on sample data, with Stripe in test mode: demoprojectsforclients.sameemamjad.com/projects/constraction"
+        ]
+      },
+      {
+        "type": "project",
+        "project_id": 32,
+        "name": "Afriva",
+        "role": "DevoraX client work: Sameem built this African-fashion marketplace, a storefront and a separate seller dashboard on Next.js 15 and Supabase, for a client of DevoraX.",
+        "what_it_proves": "Marketplace money rules held in the database, not the browser: a Postgres trigger sets every price, discount and delivery fee, and an order sent straight to the database with a total of one cent is stored at its real price. A platform fee has to follow the same rule. The demo's checkout uses a test card and pays no seller.",
+        "figures": [
+          "Live demo on sample shops, with shopper and seller logins: demoprojectsforclients.sameemamjad.com/projects/afriva"
+        ]
+      },
+      {
+        "type": "project",
+        "project_id": 37,
+        "name": "FirstPass",
+        "role": "A demo build on sample data, with no live product: Sameem built it as the full-stack engineer.",
+        "what_it_proves": "Free, Basic, Pro and School plans billed through Stripe, with an upgrade and checkout path you can try in Stripe test mode: the checkout-and-subscriptions half of the Payments step.",
+        "figures": [
+          "Live demo on sample data: demoprojectsforclients.sameemamjad.com/projects/firstpass",
+          "Payments in the demo run in Stripe test mode"
+        ]
+      },
+      {
+        "type": "project",
+        "project_id": 8,
+        "name": "Bondly",
+        "role": "Employer work, not DevoraX work: Sameem worked on Bondly, a pet-care marketplace in the Netherlands, as an engineer at Webrange Solutions, where he led the backend in 2024.",
+        "what_it_proves": "A Node.js and MongoDB backend for a marketplace's Flutter app, on which he automated Stripe subscription billing and tied credit-based service unlocking to it: Stripe state kept on the server for a two-sided marketplace (subscriptions and credits, not payouts to carers).",
+        "figures": [
+          "Live site: bondlypets.com"
+        ]
+      },
+      {
+        "type": "review",
+        "username": "matthew4l2",
+        "job": "Stripe payment integration and a user dashboard in a Next.js 15 app; the review mentions no marketplace or seller payouts",
+        "note": "Relevant to the checkout half of the Payments step: the reviewer wrote that Sameem \"integrated Stripe payment API\" in the app."
+      }
+    ],
+    "included": [
+      "Stripe Connect set up in your own Stripe account by default, with connected accounts configured as the quote states",
+      "The charge type the quote names: destination charges, separate charges and transfers, or direct charges",
+      "Seller onboarding through Stripe-hosted or embedded onboarding, with expired links refreshed and Stripe's later requests shown to the seller",
+      "Your platform fee and each seller's share worked out on the server and stored on the order",
+      "Verified, idempotent webhook handlers for your platform's events and for connected-account events",
+      "Refunds that reverse the seller's transfer, and the app's handling of disputes and failed payouts",
+      "The payout schedule you choose, including holding funds until delivery within Stripe's limits",
+      "Sandbox tests of a sale, a refund, a dispute, incomplete verification and a failed payout, then one real sale in live mode, refunded",
+      "Stripe checkout and subscriptions instead, from $1,200, when that is the real need",
+      "All code and IP yours on final payment"
+    ],
+    "quoted_separately": [
+      "Stripe Global Payouts, or a provider other than Stripe such as PayPal: not on our price list; we tell you on the call whether we would take it on",
+      "Moving a live marketplace to another charge type or account setup, or onboarding existing sellers again: estimated after the audit",
+      "Fixes the audit finds outside payments, in $1,200 finish sprint weeks",
+      "The iOS and Android launch, from $2,400: see [Lovable App to the App Store](/solutions/lovable-app-to-app-store)",
+      "In-app purchase for digital features in a store app: a separate line in the launch quote",
+      "Monthly care after the free defect fixes in [the terms above](#terms): fixes, updates and new releases at $1,500 a month, or a single release quoted per change"
+    ],
+    "faqs": [
+      {
+        "q": "Can't we just collect every payment into our own Stripe account and pay sellers ourselves?",
+        "a": "Ask a lawyer before you do. Collecting buyers' money into your own account and paying sellers by hand can count as holding other people's money, which needs a licence in many countries; Sharetribe's [developer guide to payment gateways](https://www.sharetribe.com/docs/how-to/payments/how-to-integrate-3rd-party-payment-gateway/) warns about exactly that. With Connect, each seller is an account Stripe verifies, and every transfer to a seller is recorded in Stripe."
+      },
+      {
+        "q": "Do our sellers need their own Stripe account?",
+        "a": "Each seller gets a connected account under your platform, created during onboarding. With Stripe-hosted or embedded onboarding they type their identity and bank details into Stripe's own forms, and your database keeps their Stripe account id and status, not their documents. Whether they also get a Stripe dashboard, and which one, is set when the account is created, and Stripe says it can't be changed afterwards."
+      },
+      {
+        "q": "Will Stripe approve our marketplace for Connect?",
+        "a": "Stripe decides, not us, and we can't promise it. As of November 2026, Base44's payments docs note that Stripe Connect \"may require additional setup or approval from Stripe\". Set up the Connect platform in your own Stripe account, under your business, as early as you can, and describe the marketplace accurately: what is sold, by whom and where."
+      },
+      {
+        "q": "Lovable or another AI tool already wrote our Stripe Connect code. Can you fix it rather than start again?",
+        "a": "If its structure is sound, yes. The audit reads it like any other code and gives the payments part a keep, harden or rebuild verdict. A missing transfer reversal, an unverified webhook or a broken onboarding refresh is fixed in place. The wrong charge type for your model, or sellers onboarded on settings that can't be changed, means a migration, and the report says so before anything is priced."
+      },
+      {
+        "q": "Can you use PayPal, Mangopay or Adyen instead of Stripe?",
+        "a": "Not from our price list. Our Payments step covers Stripe, and we haven't built a PayPal, Mangopay or Adyen for Platforms integration. If Stripe can't pay your sellers where they live, tell us on the call which providers you're considering, and we'll say whether we would take the work on and how we would quote it."
+      },
+      {
+        "q": "Do I need Stripe Connect for a single-seller shop or a SaaS subscription?",
+        "a": "No. If all the money goes to your business, you need checkout or subscriptions, not Connect: the Payments step, from $1,200 for one week of our work. [Vibe Code Audit](/solutions/fix-vibe-coded-app#payments) covers the common Stripe failures in Lovable, Base44 and Replit apps."
+      }
+    ],
+    "when_not_to_hire": "If your marketplace runs on Sharetribe and its built-in Stripe payouts reach your sellers, don't pay anyone to rebuild them. If all the money goes to your business, you need checkout, not Connect, and one Stripe bug you can name and reproduce is cheaper as a fixed-price gig. If your marketplace isn't built yet and a hosted engine or a Shopify multi-vendor app fits your model, buy that first; if none does, [our multi-vendor marketplace page](/solutions/multi-vendor-marketplace-development) covers a new build.\n\nDon't hire us if your model needs licensed escrow or money transmission, or a certified compliance posture: DevoraX holds no certifications, and that work needs a firm and a lawyer who can evidence it. And if no payment provider can pay your sellers where they live, settle that with Stripe or another provider before you pay anyone for code.",
+    "related_slugs": [
+      "sharetribe-developers",
+      "multi-vendor-marketplace-development",
+      "fix-vibe-coded-app"
+    ],
+    "secondary_cta": {
+      "label": "Run the Payments checks yourself",
+      "href": "/insights/vibe-coded-app-security-checklist#group-payments"
+    },
+    "updated": "2026-11-30T00:00:00.000Z",
+    "price_line": "Connect payouts from $2,400, or checkout and subscriptions alone from $1,200, with the $400 audit credited to it"
+  },
+  {
+    "kind": "offer",
+    "role": "offer",
+    "slug": "lovable-cloud-to-supabase-migration",
+    "primary_keyword": "lovable cloud to supabase migration",
+    "secondary_keywords": [
+      "move lovable cloud to supabase",
+      "lovable cloud vs supabase",
+      "lovable cloud migration",
+      "migrate base44 to supabase",
+      "migrate off base44",
+      "base44 export backend",
+      "replit to vercel migration"
+    ],
+    "nav_label": "Lovable Cloud to Supabase Migration",
+    "h1": "Lovable Cloud to Supabase migration, and moving Base44 or Replit apps onto accounts you own",
+    "title": "Lovable Cloud to Supabase Migration Service",
+    "meta_description": "Lovable Cloud to Supabase migration, or a Base44 or Replit app moved off-platform: data, users, files, sign-in, webhooks. $400 audit, credited to the move.",
+    "subtitle_lead": "Data, users, storage files, functions, secrets, sign-in settings, Stripe webhooks and the domain, moved in order to accounts in your company's name, then tested again the way an outsider would.",
+    "offer_steps": [
+      "audit",
+      "sprint"
+    ],
+    "price_notes": {
+      "audit": "$400, credited to the move if you go ahead",
+      "sprint": "$1,200 per week · the audit sets the number of weeks for your move"
+    },
+    "hero_answer": "A Lovable Cloud to Supabase migration moves your app's database, users, storage files, functions and settings from Lovable's built-in backend into a Supabase project in your own account, and as of November 2026 [Lovable's docs](https://docs.lovable.dev/features/database-backups) say it doesn't transfer a project to another backend in one step. DevoraX plans and runs that move, and the equivalent moves off Base44 and Replit, after a free 30-minute call and a $400 audit that lists everything your app uses on the platform; the $400 is credited to the move, which is quoted in $1,200 sprint weeks before work starts. There's no migration by DevoraX on record yet, so this page sets out the method in full, and the Supabase work behind it.",
+    "key_points": [
+      {
+        "heading": "A rehearsal before the switch",
+        "body": "We restore your export into the new Supabase project while your users stay on the old backend, and test sign-ins and row counts there, so the real switch repeats steps that have already been tried."
+      },
+      {
+        "heading": "Lovable users keep passwords",
+        "body": "Lovable's export carries your users' password hashes, so after a move to Supabase they keep their passwords and only have to sign in again. Base44 keeps app users on its side, so there we plan a reset email instead."
+      },
+      {
+        "heading": "Checked again afterwards",
+        "body": "Access rules, sign-in links, emails and payments are tested again on the new project, signed out and as a second user, because a restore can bring the policies across and leave the permissions behind."
+      }
+    ],
+    "triggers": [
+      "You want your app's database in a Supabase account in your company's name, with a connection string, a dashboard and backups you control.",
+      "An investor, an acquirer or a new developer asked who owns the backend, and the honest answer is the builder.",
+      "Your Lovable Cloud usage grew with real users, and you worry about what happens to the live app if the credits run out.",
+      "You need something the built-in backend doesn't give you, such as a different region, a direct database connection for another tool, or backups on your own schedule.",
+      "You exported your Base44 app's code and found it still talks to Base44 for its data, logins and functions.",
+      "Your Replit app has outgrown where it runs, and your team wants it on Vercel or a host it already uses.",
+      "You started the move yourself, and now sign-in emails, Google sign-in or Stripe webhooks have stopped working."
+    ],
+    "process": [
+      {
+        "heading": "A free call: should you move at all?",
+        "body": "Tell us what the app does, what it runs on and why you want to move. If the reason is bugs rather than ownership or access, we say so, and the [Vibe Code Audit](/solutions/fix-vibe-coded-app) is the better first step. Sometimes the honest answer is to stay where you are, and [the section on when to stay](#when-to-stay) says why.\n\nCalls run Monday to Friday, 10 am to 6 pm and 7 pm to 11 pm Pakistan time (UTC+5). The evening slots are 9 am to 1 pm US Eastern, or 10 am to 2 pm while the US is on daylight saving time."
+      },
+      {
+        "heading": "The $400 audit lists everything the app uses on the platform",
+        "body": "We read the code and the backend and write down every piece the move has to carry: tables and their access rules, user accounts and sign-in providers, storage buckets, Edge Functions and scheduled jobs, secrets, emails, Stripe webhooks, AI features and connectors, and the domain. We also check the access rules as they stand, because a move is the right moment to fix one that is wrong.\n\nThe written report says whether to stay, move, or rebuild the backend layer (what a Base44 app needs), and estimates the move in $1,200 sprint weeks, so you know the total before work starts. The $400 is credited to the sprint that follows, and [the terms below](#terms) say when the report arrives."
+      },
+      {
+        "heading": "A rehearsal on the new project, before anyone uses it",
+        "body": "We create the new Supabase project in an organisation you own, apply the schema, restore your export into it, copy the storage files, deploy the functions and point a test copy of the app at it, while your users stay on the old backend. Then we sign in with migrated accounts, read and write records, upload files and compare row counts table by table. The rehearsal also times the export and the restore, which sets the length of the pause on the day."
+      },
+      {
+        "heading": "The switch, in a window you choose",
+        "body": "On the day, we pause writes, take and restore the final export, copy any files changed since the rehearsal, then switch the app, the Stripe webhooks and finally the domain. [The order of operations below](#order-of-operations) lists every step and its check."
+      },
+      {
+        "heading": "Checks after the switch, with the old backend kept",
+        "body": "We run Supabase's Security Advisor and the access tests again on the new project, test sign-up, password reset and each social sign-in on your real domain, and run a test-mode purchase if you take payments. The old backend stays as it is until you have checked the new one yourself; the question on deleting Lovable Cloud below says why."
+      }
+    ],
+    "sections": [
+      {
+        "id": "lovable-cloud-vs-supabase",
+        "heading": "Lovable Cloud vs Supabase: what changes when the backend is in your own account?",
+        "body": "Less than the names suggest, and more than a database. As of November 2026, [Lovable's docs](https://docs.lovable.dev/features/cloud) say its built-in backend, Lovable Cloud, \"utilizes Supabase's open-source foundation\". That is why, on [its hosting and ownership page](https://docs.lovable.dev/tips-tricks/deployment-hosting-ownership), the supported destinations for a move are managed or self-hosted Supabase, and why the move keeps your schema, your access rules and, when the restore goes into Supabase, your users' passwords.\n\nWhat changes is who holds the account and who runs it. Lovable's [migration guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) lists what becomes yours once the backend leaves it, from backups and monitoring to OAuth credentials and secret rotation, and some Lovable features stay behind, as the table shows.",
+        "table": {
+          "caption": "Lovable Cloud and your own Supabase project, as Lovable's and Supabase's docs describe them (read 30 November 2026)",
+          "headers": [
+            "What you'd ask",
+            "Lovable Cloud (built-in backend)",
+            "Your own Supabase project"
+          ],
+          "rows": [
+            [
+              "Who holds it",
+              "Lovable manages it, inside your Lovable project",
+              "You: a Supabase organisation in your company's name"
+            ],
+            [
+              "How it's paid for",
+              "Run credits from the same balance you build with. The backend pauses when the monthly Cloud grant and your general credits are both gone, and you can't export until it runs again",
+              "Supabase's own plans, on a bill in your name"
+            ],
+            [
+              "Getting at the database",
+              "A SQL editor in Lovable's Database view, which its docs call \"direct database access\", but no connection string for outside tools: its backup docs say it \"does not give you a direct database connection to load your own dump\"",
+              "The Supabase dashboard, a connection string and the Supabase CLI, for you and any developer or tool you allow"
+            ],
+            [
+              "Backups",
+              "One a day, kept for roughly 14 days, restored from inside Lovable",
+              "Yours to manage in Supabase, on your plan's terms"
+            ],
+            [
+              "Region",
+              "Set when the backend is enabled; it can't be changed and the project can't move region",
+              "Chosen by you when you create the project"
+            ],
+            [
+              "Sign-in emails from your own domain",
+              "Sent through Lovable Auth",
+              "Sent through the email provider you connect as custom SMTP"
+            ],
+            [
+              "Google and other social sign-in",
+              "Set up from the project chat, including Lovable's managed Google sign-in",
+              "Set up in the Supabase dashboard with your own OAuth client"
+            ],
+            [
+              "AI features and app connectors",
+              "Run through Lovable on your workspace credits",
+              "Replaced with your own provider accounts"
+            ],
+            [
+              "Lovable's built-in payments",
+              "Available",
+              "Older React + Vite apps need the built-in backend for them; apps on TanStack Start, the default for new projects since 13 May 2026, can use them with your own Supabase project"
+            ],
+            [
+              "Who keeps it running",
+              "Lovable",
+              "You, or whoever you hire: availability, backups, monitoring, access rules, OAuth credentials and secret rotation"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "why-move",
+        "heading": "Why do founders move off a builder's backend?",
+        "body": "Five reasons come up, and each is worth checking against your own situation before you pay anyone.\n\nOwnership, and the questions due diligence brings. The account the backend runs in decides who can change it, export it or close it. An investor's technical reviewer will ask whether the database, hosting and Stripe belong to your company, as our [due diligence answer](/solutions/fix-vibe-coded-app#due-diligence) explains, and our checklist's [accounts check](/insights/vibe-coded-app-security-checklist#item-accounts-owned) turns that into a table you can fill in today.\n\nA bill you can see on its own. On Lovable Cloud, backend usage draws on the same credit balance as building, and [Lovable's out-of-credits page](https://docs.lovable.dev/introduction/out-of-credits) says the database, storage and authentication pause when the monthly Cloud grant and your general credits are both gone. On your own Supabase project the backend has its own bill, in your name. That doesn't make it cheaper; it means the live app no longer shares a balance with the credits you spend building.\n\nAccess to the database and its logs. Lovable's built-in backend has a SQL editor, which [its database docs](https://docs.lovable.dev/features/database) call \"direct database access\", but no connection string for outside tools: [its backup docs](https://docs.lovable.dev/features/database-backups) say it \"does not give you a direct database connection to load your own dump\". In your own project, a developer, an analytics tool or a backup script can connect directly, and Supabase's dashboard has its own logs and Security Advisor.\n\nThe limits of a managed backend. Lovable's region is fixed once the backend is enabled, its database supports a fixed set of PostgreSQL extensions (Lovable refuses CREATE EXTENSION for the rest), and two Lovable projects can't share one database. Its [hosting guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) says the managed-Supabase route is typically chosen for \"direct database access, advanced database features, or clearer separation of infrastructure ownership\", and names compliance or data residency rules and organisational hosting policies as reasons to move.\n\nA normal team workflow. With the backend in your own account, schema changes live as migration files in your repository, and a developer who has never opened Lovable can work on the app the usual way."
+      },
+      {
+        "id": "when-to-stay",
+        "heading": "When should you stay on Lovable Cloud, Base44 or Replit?",
+        "body": "Often. If none of the reasons above is a real problem for you today, stay, and spend the money on the app instead. Lovable's own advice, in [its hosting and ownership docs](https://docs.lovable.dev/tips-tricks/deployment-hosting-ownership), is to move components \"only when you hit a real constraint, not a hypothetical one\", and we agree.\n\nStay if the real problem is bugs. A broken sign-in, a payment that unlocks nothing or data rules that let strangers in are fixed where the app is: moving them to a new backend moves the bugs with them. Fix first with the [Vibe Code Audit](/solutions/fix-vibe-coded-app), then decide.\n\nStay if you build every day in Lovable's chat and rely on features only the built-in backend has, such as managed Google sign-in or built-in payments on an older React + Vite app (the table above lists them). Each needs a replacement after a move.\n\nStay if nobody will run the new backend. Backups, monitoring, key rotation and the Security Advisor become yours, or the job of whoever you hire, on the day you switch.\n\nWait if you're days from a launch or a demo. A move needs a rehearsal and a pause in writes: do it after, not during.\n\nBase44 is the exception: its exported code can't run without Base44's backend, so leaving means rebuilding it, as [the Base44 section](#base44) explains."
+      },
+      {
+        "id": "what-exports-include",
+        "heading": "What does each builder's export include, and what stays behind?",
+        "body": "A code export is not a migration. Every builder now gives you the code, and none of them hands over the whole running backend in one file. The table sets out what each builder's own docs say you can take out, read on 30 November 2026. Plans matter too: Lovable's Git sync works on every plan, while its ZIP download and Base44's export and GitHub sync need paid plans.\n\nBefore paying anyone, try our checklist's [export dry run](/insights/vibe-coded-app-security-checklist#item-export-path) on your own app: it shows which of these pieces you can already get out.",
+        "table": {
+          "caption": "What each builder's docs say you can take out, and what stays behind (read 30 November 2026)",
+          "headers": [
+            "Builder",
+            "What you can take out",
+            "What stays behind",
+            "Can the backend run elsewhere?",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Lovable",
+              "Code through Git sync or a ZIP, including the database migration files. A database export: a compressed PostgreSQL archive with the full schema and data, and your users' accounts with their password hashes. Storage files, downloaded separately from More → Storage",
+              "Edge Function code (it is in the repository, under supabase/functions, not in the export), secrets, sign-in provider settings and API keys. Scheduled jobs and email sending need setting up again, and AI features and app connectors keep running through Lovable until replaced",
+              "Yes: Lovable names managed and self-hosted Supabase as the supported destinations",
+              "[docs.lovable.dev](https://docs.lovable.dev/features/database-backups), [migration guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting)"
+            ],
+            [
+              "Base44",
+              "A ZIP (Builder plan or higher): a standard React and Vite project with your frontend code, backend functions and data structure, meaning each table's fields and permissions. Each table's records as a CSV file. Two-way GitHub sync on the Builder plan or higher",
+              "Your app users and secrets (\"They stay in Base44\"), version history, and the backend itself: the exported code uses the Base44 SDK for data, logins, backend functions and integrations",
+              "No: Base44's docs say it \"doesn't support self-hosting\", so the backend has to be rebuilt",
+              "[docs.base44.com](https://docs.base44.com/documentation/building-your-app/developer-tools)"
+            ],
+            [
+              "Replit",
+              "Code, pushed to GitHub from the Git pane. The production database: per-table downloads as CSV, JSON or XLSX, CSV files from Agent, or a full pg_dump from the Shell",
+              "Users of Replit Auth, who sign in with Replit accounts on a Replit-branded page; Replit documents an automated move to Clerk. A very large database may not export inside the project, which can run out of space",
+              "The PostgreSQL data, yes. Replit Auth, no: sign-in has to be replaced",
+              "[docs.replit.com](https://docs.replit.com/features/data-and-storage/work-with-your-data)"
+            ],
+            [
+              "Bolt",
+              "Code as a ZIP. On Pro and Teams plans, claiming your Bolt Database moves it, \"including its data\", to your Supabase account, where it appears as a project",
+              "The claim is one-way: Bolt can't move a Supabase database back to Bolt Database. Check sign-in settings, emails and files in the claimed project before relying on it",
+              "Yes, to Supabase. Bolt connects one Supabase organisation, and you can't change which one later",
+              "[support.bolt.new](https://support.bolt.new/integrations/supabase)"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "order-of-operations",
+        "heading": "In what order does a Lovable Cloud to Supabase migration happen?",
+        "body": "In the order below, with the old backend serving your users until the switch. The sequence follows [Lovable's own migration guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting), read on 30 November 2026, with the checks we add. Steps 4 to 10 are first done in the rehearsal, without the freeze; on the day, the data steps (4 to 6) run again with the final export, and steps 7 to 10 are checked rather than redone.\n\nTwo Lovable limits shape the timing. The export is a compressed PostgreSQL archive that Lovable says to load \"with pg_restore, not with psql, using PostgreSQL 16 or newer tools\", and its docs say \"You can request one export every 24 hours\" ([Lovable's backup docs](https://docs.lovable.dev/features/database-backups)). So the rehearsal export and the final export fall on different days, and records written after the final export aren't in it, which is what the freeze in step 3 is for.",
+        "table": {
+          "caption": "The order of a move off Lovable Cloud, and how each step is checked",
+          "headers": [
+            "Step",
+            "What moves, and how",
+            "How it's checked"
+          ],
+          "rows": [
+            [
+              "1. Inventory",
+              "Every table, bucket, function, scheduled job, secret, sign-in provider, email setting, webhook, AI feature and domain the app uses",
+              "Each item has a destination and an owner before anything moves"
+            ],
+            [
+              "2. Destination",
+              "A new Supabase project in an organisation you own, near your users, on Supabase's publishable and secret keys",
+              "You hold the owner role; we're invited as members"
+            ],
+            [
+              "3. Freeze",
+              "Writes paused from users, scheduled jobs and webhooks, for the final copy only",
+              "Nothing new reaches the old database after the export starts"
+            ],
+            [
+              "4. Schema and data",
+              "The migration files applied in their recorded order, then the data restored from the export with pg_restore, without writing over what Supabase manages",
+              "Row counts match table by table; the schema matches the export, since rules changed outside Lovable's chat may be missing from the migration files"
+            ],
+            [
+              "5. Users and password hashes",
+              "Accounts restored from the export with their password hashes; sessions don't carry over",
+              "A migrated test account signs in with its old password"
+            ],
+            [
+              "6. Storage files",
+              "Files downloaded from More → Storage and uploaded to the matching buckets; bucket rules come with the schema",
+              "A private file opened signed out fails; file links in records point at the new project"
+            ],
+            [
+              "7. Edge Functions and scheduled jobs",
+              "Function code from the repository deployed; jobs recreated, switched on only once the old ones are off",
+              "Each function answers; each job runs once, in one place"
+            ],
+            [
+              "8. Secrets",
+              "Every secret the functions read set again in the new project; any key that ever sat in browser code or a chat replaced, not copied",
+              "No function fails for a missing secret"
+            ],
+            [
+              "9. Sign-in settings",
+              "Site URL, redirect URLs, each social provider's OAuth client, and email through your own SMTP provider",
+              "Sign-up, confirmation, reset and social sign-in land on your domain, on a phone and a laptop"
+            ],
+            [
+              "10. AI features and connectors",
+              "Calls that ran through Lovable replaced with your own provider accounts",
+              "The code has no remaining calls to Lovable's services or the old backend"
+            ],
+            [
+              "11. Stripe webhooks",
+              "Each endpoint pointed at its new address, with its own signing secret in the new project",
+              "A test-mode purchase unlocks what it should; missed events are resent"
+            ],
+            [
+              "12. Code and domain",
+              "The app's Supabase settings switched and deployed, then your custom domain moved to the new host",
+              "The domain answers over HTTPS; the lovable.app address is unpublished when you're ready"
+            ],
+            [
+              "13. Access checks",
+              "Security Advisor, row-level security, grants and storage policies on the new project",
+              "Signed-out and second-user requests return only what they should"
+            ],
+            [
+              "14. Retire the old backend, later",
+              "Only after you've used the new one, with the export and files saved elsewhere",
+              "Nothing still calls the old project"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "what-breaks",
+        "heading": "What breaks after the move, and how is each part checked?",
+        "body": "Most of it breaks quietly: the app loads, and one flow fails for some users. These are the failures to test for after a Lovable Cloud to Supabase migration.\n\nEveryone is signed out. Lovable's guide says sessions don't carry over \"because the new project signs them with its own keys\". That is expected; tell your users before the switch. Being asked to reset a password is not: it happens when only the app's own tables are copied and the user accounts, with their password hashes, stay behind. Restoring the accounts from Lovable's export avoids it.\n\nSign-in links land on the wrong address. Lovable sets the Site URL for you when you publish; a new Supabase project starts with http://localhost:3000, and [Supabase's redirect docs](https://supabase.com/docs/guides/auth/redirect-urls) call the Site URL \"critical for email confirmations and password resets\". Our checklist's [sign-in links test](/insights/vibe-coded-app-security-checklist#item-auth-urls) checks sign-up, reset and social sign-in on your real domain.\n\nEmails stop arriving. As of November 2026, [Supabase's SMTP docs](https://supabase.com/docs/guides/auth/auth-smtp) say its built-in sender delivers only to your project team's addresses, at 2 messages an hour; with custom SMTP the limit starts at 30 an hour. If you see \"email rate limit exceeded\", Sameem's [guide to that error](https://sameemamjad.com/guides/supabase-email-rate-limit-exceeded) has the fix.\n\nGoogle sign-in fails. Your Google OAuth client still redirects to the old project until you update it, and an app that used Lovable's managed Google sign-in has no client of its own yet, so one is created. Without a custom domain, [Supabase's Google guide](https://supabase.com/docs/guides/auth/social-sign-in/auth-google) says users see the project's supabase.co address on the consent screen, and brand verification may take a few business days, so start early.\n\nTables arrive open. Lovable's export and migration files carry the row-level security policies with the schema, but a move done table by table, from CSV files or with a tool that creates the tables itself, can leave them behind, and [Supabase's RLS guide](https://supabase.com/docs/guides/database/postgres/row-level-security) says a table in an exposed schema without RLS \"is readable and writable by any role with a grant on it\". [The checks below](#check-after-move) catch it.\n\nRequests fail with permission denied. Policies come across with the schema; grants may not. Since 30 October 2026, [Supabase no longer exposes new tables](https://github.com/orgs/supabase/discussions/45329) to its API until they are granted, and a restore creates every table anew. In our own test on a local PostgreSQL 18 database set up with Supabase's role names, a restore without privileges kept row-level security and the policy, and every signed-in request then failed with permission denied (error 42501); restored with privileges, the old grants came back, including any that were too broad. Sameem's [guide to error 42501](https://sameemamjad.com/guides/supabase-permission-denied-for-table-42501) explains grants versus policies.\n\nEdge Functions reject calls. Supabase is deprecating the legacy anon and service_role keys in early 2027, so a new project should start on publishable and secret keys, and [Supabase's key migration guide](https://supabase.com/docs/guides/getting-started/migrating-to-new-api-keys) says the verify_jwt check \"only understands the legacy JWT-based keys\". Functions then check the caller in their own code.\n\nPayments stop unlocking. Each Stripe webhook endpoint has its own signing secret, and [Stripe's docs](https://docs.stripe.com/webhooks) name \"using the wrong endpoint secret\" as the most common cause of signature failures; events missed during the switch can be resent from the Dashboard for up to 15 days. An older React + Vite app on Lovable's built-in payments needs the built-in backend for them, so its payments move to your own Stripe account, or the app moves to TanStack Start, first. Sameem's guides cover [the signature error](https://sameemamjad.com/guides/stripe-webhook-no-signatures-found-matching-expected-signature) and [paid but still locked out](https://sameemamjad.com/guides/stripe-payment-succeeded-but-no-access).\n\nPages show 404 on refresh. An older React + Vite app needs a fallback to index.html on its new host, and a TanStack Start app needs a host that runs its server part. Sameem's [guide to the 404 on refresh](https://sameemamjad.com/guides/fix-404-on-refresh-single-page-app) has the host settings.\n\nJobs run twice. Lovable's guide says to coordinate scheduled jobs \"so both copies do not run the same job\": a reminder sent from both backends reaches every user twice."
+      },
+      {
+        "id": "base44",
+        "heading": "Can you export a Base44 app's backend and migrate it to Supabase?",
+        "body": "Not as an export. As of November 2026, [Base44's developer docs](https://docs.base44.com/documentation/building-your-app/developer-tools) say a ZIP \"is a copy of your code, not a way to move your app off Base44\". The exported code \"uses the Base44 SDK to connect to your app's backend on Base44 for data, logins, backend functions, and integrations\", and if you run it somewhere else, \"those features still come from Base44 and use your live app's data\". The same page says \"Base44 doesn't support self-hosting\": its database, login system and integrations can't run on your own servers.\n\nSo to migrate off Base44, the backend is rebuilt, not moved, in four pieces of work. Each table's fields and permissions from the ZIP become Postgres tables with row-level security policies that match them, then tested. The records come across from the CSV exports, with links between records rebuilt and uploaded files copied into Supabase Storage. Every Base44 SDK call in the frontend is replaced with a Supabase call, and each backend function is rewritten as an Edge Function or a server route. And the users start again: Base44's docs say \"Your secrets and app users aren't included. They stay in Base44.\" With no password hashes to bring across, each user sets a new password from an email, which needs a real email provider before you send hundreds of them.\n\nTwo Base44 details matter during the work. In the remote mode of its two-way GitHub sync, [Base44's GitHub docs](https://docs.base44.com/developers/app-code/local-development/github) say \"writes go to your live app's production data\", so testing through it is not a sandbox. And because the old app keeps running on Base44 until the switch, records created after the CSV export need a final copy, with the same freeze as on Lovable.\n\nThis is the biggest of the three moves on this page, and the audit sizes it in sprint weeks before you commit. If the only reason to leave Base44 is one missing feature, the audit first checks whether a smaller change inside Base44 covers it."
+      },
+      {
+        "id": "replit",
+        "heading": "Replit to Vercel migration: what moves with the code?",
+        "body": "The code and the data move cleanly; sign-in may not. As of November 2026, Replit's Git pane pushes your code to a GitHub repository, and [Replit's data docs](https://docs.replit.com/features/data-and-storage/work-with-your-data) describe exporting the production database table by table, as CSV files through Agent, or in full with pg_dump from the Shell, using the production connection string from the Database tool. Replit warns not to save that connection string in Secrets, \"where collaborators and Agent can read it\", and says a very large database may fail to export inside the project with \"No space left on device\", so we run the dump from outside the project.\n\nSign-in is the part to check first. [Replit Auth](https://docs.replit.com/features/auth-and-identity/authentication) signs your users in with their Replit accounts on a Replit-branded page, so those accounts can't come with you. Replit documents an automated move from Replit Auth to Clerk; the other route is Supabase Auth or another provider, with users signing up again or accepting an invitation. Other connections Replit set up for you are tied to it too. [Replit's Stripe docs](https://docs.replit.com/features/monetization/stripe-payments) describe two ways to connect Stripe: its connector, which goes live through Replit's own app in the Stripe Marketplace, or your own keys in Secrets with a webhook. Off Replit, the second is the one that applies. Files in Replit's App Storage are copied to storage in your own account, such as Supabase Storage.\n\nThen the host. [Replit's deployment docs](https://docs.replit.com/features/publishing/deployment-types) say Agent builds full-stack apps \"that need a backend server\", and offer an always-on Reserved VM for bots, background work and always-on APIs. Before choosing Vercel, check how your app runs: as a rule of thumb, an app that only answers requests moves with configuration changes, while one that runs background work or keeps connections open needs a host that runs a process all the time, or that part rebuilt. Environment variables are set again on the new host either way, and the audit tells you which case yours is.\n\nThe database deserves its own decision, because some owners only learn where their data lives when the app stops working. As of November 2026, [Replit's database docs](https://docs.replit.com/cloud-services/storage-and-databases/production-databases) say new development databases are hosted on Replit's own infrastructure (those created before 4 December 2025 were on Neon), and that publishing creates a separate production database. Moving production to a Postgres account in your own name, such as Supabase or Neon, means you can read its logs, take and test backups on your own schedule, and restore it without depending on the platform. If your app is live, that move is often worth doing before the hosting change, not after it."
+      },
+      {
+        "id": "check-after-move",
+        "heading": "How are access rules checked after the move?",
+        "body": "A move doesn't fix a wrong rule, and it can change what surrounds the rules: the grants on each table, which tables the API exposes and the keys the app uses. So the checks run again on the new project, whatever they showed on the old one.\n\nFirst, Supabase's [Security Advisor](https://supabase.com/docs/guides/observability/advisors), which flags tables with row-level security off, policies that let everyone through, views that skip the rules and public buckets that allow listing. Then our free [Supabase RLS checker](/tools/supabase-rls-checker): run one read-only query on the new project, paste the result, and it lists, table by table, what your public key can reach. Then the two tests no catalogue can replace: a request with only the public key while signed out, and a request from a second test user for the first user's rows. Our checklist has both, starting with [row-level security on every table](/insights/vibe-coded-app-security-checklist#item-rls-enabled).\n\nIf the Advisor shows \"RLS disabled in public\", Sameem's [guide to that warning](https://sameemamjad.com/guides/supabase-rls-disabled-in-public) has the SQL. If requests your policy should allow fail with error 42501, his [guide to that error](https://sameemamjad.com/guides/supabase-permission-denied-for-table-42501) shows how to tell a missing grant from a policy."
+      },
+      {
+        "id": "audit-and-sprint",
+        "heading": "What do the audit and the sprint cover for a move?",
+        "body": "The audit decides whether to move and what the move contains; the sprint does it. Besides the inventory, the audit records who holds each account the app depends on: the builder workspace, the domain, Stripe, the email sender and, for a store app, the Apple and Google developer accounts. It is an engineering review, not a security certification.\n\nThe sprint weeks run the rehearsal, the switch and the checks in the order above, in a new Supabase project, hosting and email provider set up in accounts in your company's name, where we work as invited members.\n\nWhat we need from you: access that can manage the builder project's settings (on Lovable, the export needs it; on Base44, the ZIP needs the Builder plan), a Supabase organisation in your company's name, access to Stripe and your domain's DNS, and a test account for each kind of user."
+      },
+      {
+        "id": "cost",
+        "heading": "What does a Lovable Cloud to Supabase migration cost?",
+        "body": "The audit is $400, credited to the sprint that does the move, and the move itself is quoted in $1,200 sprint weeks once the audit has listed what your app uses. We don't publish a typical number of weeks for a move, because it depends on what the app runs on the platform: a Lovable app with a few tables, email sign-in and no functions is a different job from a Base44 app whose backend has to be rebuilt. For example, if the audit estimates two sprint weeks, you pay $400 for the audit and then $2,400 for the sprint, less the $400 credit, so $2,400 in total.\n\nThe running costs change hands. After the move, Supabase, your host and your email provider bill you directly under their own plans, and [Lovable's guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) says a code export or a domain change cancels nothing: your Lovable subscription and any Cloud usage continue until you change them. Budget for both while the two backends overlap.\n\nA free tool may be enough. There are exporters, some open source, that say they copy tables, users and storage files from Lovable Cloud into Supabase. We haven't tested them. If your app has nothing outside the database export and the storage files (no Edge Functions, no social sign-in, no webhooks, no AI features), try one on a scratch project before paying anyone, then run [the checks above](#check-after-move)."
+      },
+      {
+        "id": "cant-show-yet",
+        "heading": "What can't you show us yet?",
+        "body": "There's no Lovable Cloud migration by DevoraX on record yet, and no Base44 or Replit migration either. We won't describe one we haven't done. This page rests on the method above, checked step by step against Lovable's, Base44's, Replit's and Supabase's own docs, and on Supabase work that is on record.\n\nAfriva, a fashion marketplace Sameem built for a client of DevoraX, runs on Supabase with row-level security on all sixteen of its tables, triggers that set prices and take stock, and storage buckets where shoppers upload only into a folder named after their own account: the layer a move has to carry across and test again. It was not a migration, and its card below says exactly what it was.\n\n[Our Fiverr record](/reviews), on the profile in Sameem's name, is a 5.0 rating across 50+ projects since January 2022. None of those reviews mentions a migration off a builder."
+      }
+    ],
+    "proof": [
+      {
+        "type": "project",
+        "project_id": 32,
+        "name": "Afriva",
+        "role": "Sameem built it for a client of DevoraX: a marketplace for African fashion, with a storefront for shoppers and a separate seller dashboard, both on Next.js 15 and one Supabase Postgres database.",
+        "what_it_proves": "The Supabase layer a move has to carry across and test again: row-level security on all sixteen tables, triggers that set prices and take stock, and storage buckets where shoppers upload only into their own folder. It is not a migration.",
+        "figures": [
+          "Live demo on sample data, with one-click shopper and seller logins: demoprojectsforclients.sameemamjad.com/projects/afriva",
+          "A 2-minute walkthrough on its project page"
+        ]
+      },
+      {
+        "type": "review",
+        "username": "monica_lisa",
+        "job": "deploying a React app on AWS EC2 and connecting it to the client's domain, with Nginx and SSL; not a move off a builder",
+        "note": "Relevant to the last steps of a move: putting the app on a new host and pointing your domain at it over HTTPS. The reviewer wrote that \"Everything was configured perfectly\"."
+      },
+      {
+        "type": "asset",
+        "href": "/insights/vibe-coded-app-security-checklist#group-ownership",
+        "label": "The ownership checks in our security and launch checklist",
+        "what_it_proves": "The export dry run and the accounts table from this page, each with a test you can run yourself before you pay anyone."
+      },
+      {
+        "type": "asset",
+        "href": "/tools/supabase-rls-checker",
+        "label": "Our free Supabase RLS checker",
+        "what_it_proves": "The check we point you to after any move: one read-only query, run in your browser, showing which tables, views, functions and buckets your public key can reach."
+      },
+      {
+        "type": "asset",
+        "href": "/reviews",
+        "label": "Our Fiverr record: 5.0 rating across 50+ projects since January 2022",
+        "what_it_proves": "A public record of delivered work, with every review shown as written: web, mobile, deployment and payments work."
+      }
+    ],
+    "included": [
+      "The $400 audit, credited to the move: an inventory of what your app uses on the platform, its access rules, who holds each account, and the move estimated in $1,200 sprint weeks, in a written report you keep",
+      "A new Supabase project, hosting and email sending in accounts in your company's name",
+      "A rehearsal restore into the new project, with row counts and sign-ins checked before the switch",
+      "Schema, data, user accounts (with password hashes, from a Lovable export), storage files, Edge Functions, scheduled jobs and secrets moved",
+      "Sign-in set up again: Site URL, redirect URLs, social providers and email through your own SMTP provider",
+      "Stripe webhooks pointed at the new project, with a test-mode purchase",
+      "The app switched over and your domain moved to the new host",
+      "Access rules, grants and storage policies checked again, signed out and as a second user"
+    ],
+    "quoted_separately": [
+      "Rebuilding a Base44 app's backend on Supabase: tables, access rules, functions and every Base44 SDK call, estimated by the audit in sprint weeks",
+      "Replacing Replit Auth, or another builder's own sign-in, with a provider you control",
+      "Rewriting AI features or app connectors that ran through Lovable, where the app uses them",
+      "An incremental copy, for an app that can't pause writes at all",
+      "Fixes the audit finds that aren't part of the move: finish sprint weeks at $1,200 a week",
+      "Stripe set up from scratch, or moved off Lovable's built-in payments to your own account: the Payments step, from $1,200",
+      "The iOS and Android launch, from $2,400: see [Lovable App to the App Store](/solutions/lovable-app-to-app-store)",
+      "Monthly care after the free defect fixes in [the terms above](#terms): $1,500 a month, or a single release quoted per change",
+      "Supabase's, your host's and your email provider's own fees, which you pay them directly"
+    ],
+    "faqs": [
+      {
+        "q": "Will my users have to reset their passwords?",
+        "a": "Not after a move from Lovable Cloud to Supabase: [Lovable's docs](https://docs.lovable.dev/features/database-backups) say the export includes your users' accounts and their password hashes, so they keep their passwords. After a move off Base44 they do, because Base44 keeps app users on its side, and Replit Auth users sign up again or move by Replit's documented route to Clerk. Either way, set up a real email provider first: Supabase's built-in sender only reaches your own team."
+      },
+      {
+        "q": "Can I keep building in Lovable after the move?",
+        "a": "Yes. [Lovable's migration guide](https://docs.lovable.dev/tips-tricks/external-deployment-hosting) ends by pointing the project at the new backend: the Supabase values in its .env file and the project ID in supabase/config.toml are replaced, and from that save the Lovable preview and the next publish use your own Supabase project. Some features stay with the built-in backend, such as changing sign-in settings from the chat, Lovable's managed Google sign-in and signed-in browser testing, so that work moves to the Supabase dashboard. And Lovable's AI can still rewrite code we hardened, so re-run the checks before each release."
+      },
+      {
+        "q": "How long will my app be down during the switch?",
+        "a": "Only for the final copy, and the rehearsal measures that before you pick the day. Lovable's guide says the export and restore times from the test run \"set the length of the pause\". If your app can run read-only, people can still browse while writes are paused. An app that can't pause at all needs an incremental copy with a database tool of its own, quoted separately. We can't give you a figure before the rehearsal, because it depends on the size of your database and files."
+      },
+      {
+        "q": "Should I delete Lovable Cloud once the app runs on Supabase?",
+        "a": "Not straight away. [Lovable's docs](https://docs.lovable.dev/features/cloud) say removing the built-in backend \"permanently deletes the database, its backups, your app's user accounts, and the files in storage\", and that includes exports saved in its storage. Keep it until you have used the new backend for a while, with the export and your storage files saved somewhere else. Then unpublish the lovable.app address and remove the database, so it stops using credits."
+      },
+      {
+        "q": "Isn't Lovable Cloud already Supabase? Can't it simply be transferred?",
+        "a": "It runs on Supabase's open-source foundation, which is why the move goes to Supabase, but it is managed by Lovable rather than sitting in a Supabase organisation you own. [Lovable's Supabase docs](https://docs.lovable.dev/integrations/supabase) say \"There is no automatic migration between the built-in backend and your own Supabase project, in either direction.\" The move is an export and a restore, with the rest set up again."
+      },
+      {
+        "q": "I've already started the move myself. Can you pick it up?",
+        "a": "Yes. The audit starts from where you are: which steps are done, which are half done, and what the app still calls on the old backend. The half-finished states we would look for first are a restored database with sign-in emails not arriving, Google sign-in still pointing at the old project, and Stripe webhooks still posting to the old functions."
+      }
+    ],
+    "when_not_to_hire": "If your app has nothing outside the database export and the storage files, try a free exporter on a scratch Supabase project first; [the cost section](#cost) says when that is enough. If the problem is bugs rather than ownership, stay where you are and fix them with the [Vibe Code Audit](/solutions/fix-vibe-coded-app): moving a broken app moves the breakage.\n\nIf you want someone who has done this exact move before, read [what we can't show yet](#cant-show-yet) first. If you need the move finished by a fixed date before anyone has read the code, or done in the week of a launch, we're the wrong fit. And if the new set-up needs a compliance certification such as SOC 2 or HIPAA, DevoraX holds no certifications, so hire a firm that can evidence one.",
+    "related_slugs": [
+      "fix-vibe-coded-app",
+      "lovable-app-to-app-store"
+    ],
+    "secondary_cta": {
+      "label": "Do the export dry run yourself first",
+      "href": "/insights/vibe-coded-app-security-checklist#item-export-path"
+    },
+    "updated": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "kind": "offer",
+    "role": "offer",
+    "slug": "take-over-app-from-previous-developer",
+    "primary_keyword": "my web developer disappeared",
+    "secondary_keywords": [
+      "developer disappeared",
+      "take over an unfinished app",
+      "developer abandoned project",
+      "app developer gone silent",
+      "take over app from previous developer",
+      "new developer to finish my app"
+    ],
+    "nav_label": "Take Over an Unfinished App",
+    "h1": "My web developer disappeared: we take over the app, put the accounts in your name and finish it",
+    "title": "My Web Developer Disappeared? We Take Over the App",
+    "meta_description": "Web developer disappeared? We take over the code, help move each account into your name, audit it for $400 (credited) and finish it at $1,200 a week.",
+    "subtitle_lead": "For founders whose developer or agency stopped replying or left the app half-built, whether a person or an AI tool wrote it. Accounts first, then an audit of the code, then sprints to finish it.",
+    "offer_steps": [
+      "audit",
+      "sprint"
+    ],
+    "price_notes": {
+      "audit": "$400, credited to the paid step that follows if you go ahead",
+      "sprint": "$1,200 per week · the audit sets the number of weeks, so you know the total before work starts"
+    },
+    "hero_answer": "When a developer or agency disappears and leaves an app half-built, DevoraX takes it over: we help you move the code and every account into your own name, audit what is there, and finish it. The audit costs $400, credited to the paid step that follows if you go ahead, and finish sprints are $1,200 a week, with the number of weeks set by the audit so you know the total before work starts. The first step is a free 30-minute call, where we go through who holds each account and what to secure first.",
+    "key_points": [
+      {
+        "heading": "Accounts before code",
+        "body": "We start with who holds the repository, hosting, database, Stripe and store accounts, because whoever holds an account can change or close it."
+      },
+      {
+        "heading": "Every old key replaced",
+        "body": "Anything your previous developer could see is treated as known: each key is replaced at the provider that issued it, and the app is switched to the new one."
+      },
+      {
+        "heading": "A verdict for each part",
+        "body": "Code someone else wrote isn't thrown away by default. The audit gives each part a keep, harden or rebuild verdict, with reasons, before any fix is priced."
+      }
+    ],
+    "triggers": [
+      "Your developer stopped answering messages weeks ago, and the app is somewhere between half-built and almost done.",
+      "The agency that built your app has gone quiet, closed, or keeps pushing your project to next month.",
+      "The code, the hosting, the domain or the App Store account is in your developer's name, and you have only a login they gave you, or nothing at all.",
+      "You paid for features you can't find working, and nobody can tell you how close the app is to launch.",
+      "New developers ask you how the database, sign-in or hosting was set up, and you can't answer, because only the last developer knew.",
+      "You inherited a mobile app from an agency or an offshore team, and neither the iOS nor the Android build runs any more.",
+      "A freelancer built it with Lovable, Bolt or Replit in their own workspace, and moving it to yours looks as if it could break the payments your customers already make.",
+      "Your developer wants more money before handing over the code or the accounts."
+    ],
+    "process": [
+      {
+        "heading": "A free 30-minute call about what you have and who holds it",
+        "body": "Tell us what the app does, what your developer delivered and where things stand with them: still replying, slow, or gone. We go through who holds each account and what to secure first, and tell you whether an audit makes sense yet. If nothing can be recovered, we say so, and a new build is priced on the [pricing page](/pricing) instead.\n\nWe take calls on weekdays in two blocks of Pakistan time (UTC+5), 10 am to 6 pm and 7 pm to 11 pm. In US Eastern time the evening block runs 9 am to 1 pm, or 10 am to 2 pm while the US is on daylight saving time."
+      },
+      {
+        "heading": "The accounts move into your name",
+        "body": "Before anyone works on the code, the accounts it runs on should be yours: the repository, hosting, database, domain, Stripe and the Apple and Google developer accounts. Each platform has its own transfer steps, and several need your previous developer to start them, which is why this comes first. [The section below](#get-access-back) sums up how the platforms move them, and [the app handover checklist](/insights/app-handover-checklist) has a test for each move that you can run yourself.\n\nYou make the transfers in your own accounts. Where a platform lets you invite a team member, invite us with our own logins rather than sharing yours, so you can remove us when the work ends."
+      },
+      {
+        "heading": "The $400 audit of the code you inherited",
+        "body": "With read access, we check whether the app builds from a clean copy of the repository, which keys and passwords sit in the code or its history, how far behind its packages are, and which features are finished, half-finished or only look finished. Then the five areas every audit covers: code, database security, payments, hosting and store readiness.\n\nYou get a written report with a keep, harden or rebuild verdict for each part and the fix estimated in $1,200 sprint weeks. The audit costs $400, credited to the paid step that follows if you go ahead, and [the terms below](#terms) say when the report usually arrives."
+      },
+      {
+        "heading": "Old access closed, old keys replaced",
+        "body": "Once the transfers are done, the previous developer comes off every account, and each key they could see is replaced at the provider that issued it, with the app updated to use the new one. The order matters. Removing someone before a transfer they have to start can block it, and replacing a key without updating the app breaks the app wherever it used the old key. If you go ahead after the audit, this is the first job of the first sprint."
+      },
+      {
+        "heading": "Finish sprints at $1,200 a week",
+        "body": "We fix what the audit found and finish what was left half-built, in $1,200 weeks billed in advance, with the $400 audit credited to the first. The audit sets the number of weeks, so you know the total before work starts, and if the work runs past that estimate, [the overrun term below](#terms-overrun) applies. Payments (from $1,200) and the iOS and Android launch (from $2,400) follow if the app needs them."
+      }
+    ],
+    "sections": [
+      {
+        "id": "first-steps",
+        "heading": "My web developer disappeared. What do I secure first?",
+        "body": "Secure what you already control, find out who holds the rest, and keep a copy of everything you can reach, in that order. Don't delete, cancel or reset anything in a hurry: the app is probably still running on accounts and bills you can't see yet.\n\nStart with the accounts already in your own name or your company's. Change their passwords, turn on two-factor sign-in and read each one's list of members. Remove anyone who has nothing left to hand over, but leave your developer in place until their transfers are done, because some platforms need them on your team to move a project in ([how the moves work](#get-access-back)).\n\nThen list everything the app uses. Your invoices, bank statements and old messages are the quickest map: every service someone pays for shows up as a charge, and every login your developer ever sent you is a clue. For each service, write down who owns the account, which email it's under, whose card pays for it and whether you can sign in. Ask about the hosting and the database first. If a bill on your developer's card stops being paid, the provider may suspend the service, and the live app with it.\n\nKeep copies of what you can reach without changing anything: a clone of the repository if you have access, a database backup, the files your users uploaded, and everything your developer sent you, including the contract and every invoice. [The handover checklist's data and backups group](/insights/app-handover-checklist#group-data-and-backups) says how to take each copy and check that it worked.\n\nIf your developer still replies, ask in writing for the handover: the code, the account transfers and a short note on how to run the app. Be specific and keep it polite, because several of the transfers below can only start on their side. Where a contract, an unpaid invoice or who owns the code is in question, take legal advice before you threaten or hold back anything. We are engineers, not lawyers, and nothing on this page is legal advice."
+      },
+      {
+        "id": "get-access-back",
+        "heading": "How do I get the code, hosting and database back from my previous developer?",
+        "body": "On nearly every platform, whoever holds a project now has to start moving it, which is why the transfers come before the audit and why a developer who still replies is worth asking politely. [The handover checklist's table of who has to act](/insights/app-handover-checklist#needs-the-developer) covers each platform, from the repository to the store accounts, with what you can do if your developer doesn't reply. It is drawn from each platform's docs as read on 30 November 2026.\n\nThree moves matter most for the code itself. [GitHub's docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository) say only someone with admin access can transfer a repository. [Vercel](https://vercel.com/docs/projects/transferring-projects) and [Supabase](https://supabase.com/docs/guides/platform/project-transfer) both need whoever moves a project to hold the owner role where it is now and be a member of the team or organisation it goes to, so your developer may have to join yours for a moment. Supabase also warns that 'a transfer has no undo'.\n\nIf an AI builder made the app, the project sits in someone's workspace as well. As of November 2026, [Lovable's docs](https://docs.lovable.dev/features/projects/move-project) let the project owner or a workspace owner move it, and a workspace admin too on a paid plan, for a project that isn't Restricted. A project with payments connected can't move, because the payment connection belongs to the workspace, and sending it to an account outside the workspace needs a Business or Enterprise plan.\n\nEach move has a test in the checklist, so you can confirm it worked without taking anyone's word for it: [the repository](/insights/app-handover-checklist#item-repo-transfer), [the hosting](/insights/app-handover-checklist#item-hosting-project), [the database](/insights/app-handover-checklist#item-database-project) and [the builder workspace](/insights/app-handover-checklist#item-builder-workspace)."
+      },
+      {
+        "id": "store-accounts",
+        "heading": "Can I take over my developer's Apple and Google developer accounts?",
+        "body": "Usually not the account itself, and you don't need to: the app moves to your own developer account instead. As of November 2026, [Apple's page on the Account Holder role](https://developer.apple.com/help/account/access/transfer-the-account-holder-role/) says an organisation can hand the role to another employee 'who has the legal authority to bind your organization'. An individual membership passes to someone else only when a minor comes of age or the holder has died, with Apple's help. So if your developer enrolled in their own name, the membership stays theirs.\n\nWhat moves is the app. Under [Apple's app transfer criteria](https://developer.apple.com/help/app-store-connect/transfer-an-app/app-transfer-criteria/), at least one version must have been released, the app can't be in review or waiting for release, and its in-app purchase product IDs can't clash with any in your account. The Account Holder of the account the app is in starts the transfer. [Apple's page on accepting one](https://developer.apple.com/help/app-store-connect/transfer-an-app/accept-an-app-transfer/) gives the Account Holder of yours 60 days to accept, and says completing it can take up to two business days. The app keeps its bundle ID, reviews and ratings. A few things have to be prepared on the old account before the transfer starts, and [the handover checklist lists them](/insights/app-handover-checklist#item-apple-transfer-prep).\n\nIf no version was ever released, Apple's app transfer isn't available. The app is set up again in your own account before its first release, and since it has no users yet, nothing is lost except some setup.\n\nGoogle Play works differently. Its [Play Console requirements](https://support.google.com/googleplay/android-developer/answer/10788890) describe an official process for changing a developer account's owner, for cases such as acquisitions and personnel changes, and a separate one for moving a single app, which is the usual route for one app in your developer's account. As of November 2026, [Google's app transfer page](https://support.google.com/googleplay/android-developer/answer/6230247) says both accounts must be registered and active and the receiving account's owner approves the request. Users, ratings, reviews and subscriptions move with the app. Test groups don't, and Google says the permissions and linkage settings for integrated services such as Firebase don't transfer automatically. A new Google Play account to receive the app costs US$25, one time. [The checklist's Google Play checks](/insights/app-handover-checklist#item-play-app-transfer) cover the reports to download first and the signing keys.\n\nIn both stores, the documented process runs through the account the app is in now. If your developer can't be reached, contact Apple's or Google's developer support about the existing listing. Publishing again under your own account means a new listing, without the old reviews and ratings. Submitting under your own account also matters for review: our security checklist explains [Apple's rule on who submits](/insights/vibe-coded-app-security-checklist#item-own-developer-account)."
+      },
+      {
+        "id": "stripe-and-domain",
+        "heading": "Who controls the money and the domain?",
+        "body": "Check Stripe before anything else that touches money, because whoever owns the Stripe account controls it. As of November 2026, [Stripe's roles docs](https://docs.stripe.com/get-started/account/teams/roles) say an owner can transfer ownership only to a user with the Administrator or Super Administrator role. So your developer invites you as a Super Administrator, then transfers ownership from the team settings. If the owner can't be reached, [Stripe Support](https://support.stripe.com/questions/change-the-owner-of-a-stripe-account) can change the owner after verifying your identity and your relationship to the business; the current owner is told and can cancel the change. After the change, roll the API keys and the webhook signing secrets.\n\nLook at the bank account payouts go to and the business details on the account as well. If the account was opened for your developer's own business rather than yours, we haven't checked what Stripe requires when the business itself has to change, so ask Stripe Support before you move anything.\n\nThe domain carries more than the website. Its DNS records also route your email and hold the verification records services such as Google Workspace or your email sender rely on. Ask for the domain to be moved to a registrar account in your company's name, and for a copy of every DNS record before anything changes. Transfer rules differ between registrars and domain endings, and we haven't summarised them here: your registrar's help pages and support say what it needs. If the domain is already yours but your developer runs its DNS somewhere else, such as Cloudflare or Vercel, that account has to move too."
+      },
+      {
+        "id": "wont-hand-over",
+        "heading": "What if my developer won't hand anything over?",
+        "body": "Then separate what you can recover alone from what needs them, and take legal advice on the rest. Whether you own the code they wrote, and whether they can hold it back over an unpaid invoice, depends on your contract and the law where you both are. That is a question for a lawyer, not for us.\n\nSome things you can recover without them. An account in your own name or your company's comes back through the provider's own account recovery. Stripe has the support route above for an owner who can't be reached. A domain registered to you is yours to manage at the registrar, wherever its DNS is hosted. What usually can't move without them is a repository in their GitHub account, a database project in their organisation and an app in their Apple developer account.\n\nWhat you can't recover is source code from the finished product. The website your users load is built output, compressed and stripped of the structure a developer works in, and an app downloaded from a store is the same. Neither replaces the repository. If the code is gone for good, the live app still works as a specification: what each screen does, what data it keeps and how people move through it. A rebuild from that is a new build, priced with the fixed-price packages on the [pricing page](/pricing), from $2,900, and data in a database you can still reach can usually move into it.\n\nDon't pay anyone, us included, to get around access you don't have. If an account isn't yours, the route back is its owner, the platform's support or a lawyer."
+      },
+      {
+        "id": "first-checks",
+        "heading": "What do you check first in code someone else wrote?",
+        "body": "Whether the code you were given is the code that runs. We build the app from a fresh copy of the repository, using only what is written down in it. If it won't build without files that lived on your developer's laptop, or what it builds doesn't match the live app, the repository isn't the source of truth yet, and finding the missing pieces comes before any fix.\n\nThen four things, in this order. Secrets: we scan the code and its whole history for keys and passwords, because deleting a key from today's code leaves it in older commits. Packages: how far behind they are, which have known vulnerabilities and which nothing uses. Half-finished work: features that are stubbed, filled with sample data, hidden behind a switch or left on a branch, compared with what you were told was done. Records of change: whether the database schema sits in the repository as migrations, whether any tests exist, and whether anyone would hear about an error in the live app.\n\nThe scans use standard tools rather than reading alone: npm audit for known package vulnerabilities, and secret scanners such as gitleaks and trufflehog, which read the Git history as well as today's files. A scanner finds known patterns, so a person still reads the code around money, sign-in and user data.\n\nThen come the five areas every audit covers: code, database security, payments, hosting and store readiness. Our [Vibe Code Audit](/solutions/fix-vibe-coded-app#audit-vs-scan) page describes how we test them, and the method is the same whether a person or an AI tool wrote the code."
+      },
+      {
+        "id": "replace-keys",
+        "heading": "Which keys and passwords have to be replaced after a developer leaves?",
+        "body": "Every one your previous developer could see. Assume any key they held, or that was ever sent in a chat or an email, is known outside your company, and replace it. Moving an account doesn't do this for you: a Supabase project keeps its API keys when it moves, and a Vercel project brings its environment variables with it.\n\nReplace each key at the provider that issued it, update the copy the app uses, then check that a request made with the old key fails. In that order, the app keeps working throughout. As of November 2026, [Supabase's API key docs](https://supabase.com/docs/guides/api/api-keys) describe creating new publishable and secret keys and then turning off the legacy ones, and [Stripe's webhook docs](https://docs.stripe.com/webhooks) let you roll a signing secret while the old one stays valid for up to 7 days, so nothing breaks during the switch. The same goes for AI provider keys, email sending, maps, sign-in providers and anything else in the app's environment variables.\n\nThen close the doors around the keys. Take your developer off every account once its transfer is done, turn on two-factor sign-in for everyone who remains, and check the repository's deploy keys, webhooks and Actions secrets, which a GitHub transfer leaves attached. Our security checklist has a test for [keys left in the Git history](/insights/vibe-coded-app-security-checklist#item-git-history) and for [two-factor sign-in](/insights/vibe-coded-app-security-checklist#item-two-factor)."
+      },
+      {
+        "id": "keep-or-rebuild",
+        "heading": "Will you rebuild my app from scratch, or keep what my developer wrote?",
+        "body": "Keep what holds up. Rebuilding isn't the starting point: the audit gives each part (sign-in, data rules, payments, each main feature, hosting) its own verdict with reasons, the same way our [Vibe Code Audit's keep, harden or rebuild verdicts](/solutions/fix-vibe-coded-app#keep-harden-rebuild) work.\n\nIn inherited code, the verdict turns on three questions. Does the app build from the repository? Is the data model sound, with each record tied to the user or company that owns it? And is there a line between what runs in the browser and what runs on a server? When the answers are yes, the code is hardened in place: missing access rules, server-side checks and error handling added, packages brought up to date, and tests written around sign-in and payments first.\n\nA part is rebuilt when it can't take the fixes it needs: secret keys or business rules living in the browser, a schema with no idea of who owns what, or a backend on a platform that can't be moved, such as Base44, whose [developer docs](https://docs.base44.com/documentation/building-your-app/developer-tools) say it 'doesn't support self-hosting'. The rest of the app stays. Starting over completely is right only when the app can't be built from what you have, or its data can't be recovered into a sound schema. Then it is priced as a new build on the [pricing page](/pricing), from $2,900."
+      },
+      {
+        "id": "ai-built",
+        "heading": "Is it different if my developer built the app with Lovable, Bolt or Cursor?",
+        "body": "The ownership questions are the same, with one more account: the builder's workspace. With Cursor or Claude Code, the result is an ordinary repository, so the steps above cover it. With Lovable, Base44, Bolt or Replit, the project, its chat history and often its database live in the workspace of whoever built it. Get the project into a workspace you own (Lovable's steps are [above](#get-access-back)), connect its GitHub sync to a repository you own, and find out where the database sits: on the builder's own backend or in a Supabase project, and in whose account.\n\nThe code gets the same audit as hand-written code. The gaps to look for first are the ones builders are known for: access rules that were never set, keys in the browser, and payments confirmed from a success page instead of a webhook. Those are the [Vibe Code Audit](/solutions/fix-vibe-coded-app)'s ground, and [the security checklist](/insights/vibe-coded-app-security-checklist) has a test for each that you can run before you call anyone. Moving the app off the builder's backend as well is separate work the audit estimates: [our answer on leaving Lovable Cloud](/solutions/fix-vibe-coded-app#leave-lovable-cloud) explains what moves and what doesn't."
+      },
+      {
+        "id": "cost",
+        "heading": "What does it cost to take over an unfinished app?",
+        "body": "$400 for the audit, credited to the paid step that follows if you go ahead, then finish sprints at $1,200 a week. The audit sets the number of weeks, so you know the total before any sprint starts. A two-week estimate, for example, comes to $2,400 of sprint work, with the $400 you paid for the audit credited against it.\n\nWhat the audit can't price is time spent waiting on other people: the stores' own transfer steps ([above](#store-accounts)), and a developer who replies slowly, which slows every transfer that needs them. That is why the transfers start on the first day, not after the report.\n\nPlatform costs are yours, paid to the platforms directly. If you don't have your own developer accounts yet, [Apple's membership](https://developer.apple.com/programs/enroll/) is $99 a year and a [Google Play account](https://support.google.com/googleplay/android-developer/answer/6112435) is US$25, one time, as of November 2026. Hosting, database and other services move on their own plans, so check each price once it is billed to you.\n\nThe table shows the usual first step for where you are now.",
+        "table": {
+          "caption": "Where you are now, the first step, and what it costs",
+          "headers": [
+            "Where you are",
+            "First step",
+            "Price"
+          ],
+          "rows": [
+            [
+              "Developer still replies, and you can reach the code",
+              "Transfers started, then the audit",
+              "$400, credited to the paid step that follows"
+            ],
+            [
+              "Developer gone, accounts and code in your name",
+              "The audit",
+              "$400, credited to the paid step that follows"
+            ],
+            [
+              "Developer gone, code in their account",
+              "Account recovery and legal advice first; the audit once there is code to read",
+              "Free call; then $400, credited"
+            ],
+            [
+              "Audit done, fixes agreed",
+              "Finish sprints",
+              "$1,200 a week, for the weeks the audit set"
+            ],
+            [
+              "Code can't be recovered",
+              "A new build",
+              "From $2,900, fixed price"
+            ],
+            [
+              "The rest is sound, only payments are broken",
+              "The Payments step, quoted on the free call",
+              "From $1,200"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "next-developer",
+        "heading": "How do I stop this happening with the next developer?",
+        "body": "You can't stop a person leaving, but you can make it cost you no more than finding someone new. Keep every account in your company's name from the start, and invite developers as members. Keep the code in a repository you own from the first day, so each week's work lands where you can see it. Ask for a short written note on how to run and deploy the app, and keep it current. Pay against work you can see running.\n\nFor our own work, [the terms below](#terms) set this out: the app runs on your accounts by default, you get a video demo and a written update every week, and you see the project board and the channel we work in. DevoraX is two engineers, Sameem Amjad and Usman, and both work on every sprint. [The app handover checklist](/insights/app-handover-checklist) is a fair test to put any developer through at the end of a project."
+      },
+      {
+        "id": "cant-show-yet",
+        "heading": "What can't you show us yet?",
+        "body": "We have no takeover on record yet: no project where DevoraX took over an app from a developer who had left. This page rests on the method above, our published terms and work that shows related skills, and it claims nothing more.\n\nWhat comes closest: two Fiverr reviews describe work inside a client's existing Next.js app, a restructure and a Stripe integration. Neither was a handover from a developer who disappeared. We also haven't published a sample audit report; [the Vibe Code Audit page](/solutions/fix-vibe-coded-app#sample-report) describes what the report contains.\n\nWhat you can hold us to is in writing. [The terms below](#terms) say all code and IP are yours on final payment, your app runs on your own accounts by default, and any account we hold at your request is transferred to you at handover, which for the stores means moving the app to your own developer account. [Our Fiverr record](/reviews), on the profile in Sameem's name, is a 5.0 rating across 50+ projects since January 2022."
+      }
+    ],
+    "proof": [
+      {
+        "type": "asset",
+        "href": "/insights/app-handover-checklist",
+        "label": "The app handover checklist",
+        "what_it_proves": "Every account, key and file to get from a developer before they go, each with a test you can run yourself. It is the list this page works from, and you can use it without hiring us."
+      },
+      {
+        "type": "asset",
+        "href": "/pricing#terms",
+        "label": "Our published terms on code and account ownership",
+        "what_it_proves": "In writing, before you book: all code and IP are yours on final payment, the app runs on your accounts by default, and an account we hold at your request is transferred to you at handover."
+      },
+      {
+        "type": "review",
+        "username": "irmairvin",
+        "job": "optimising and restructuring the client's existing Next.js app; not a takeover from a developer who left",
+        "note": "The closest review on record to inheriting code: after the work, the reviewer called their codebase 'clean, scalable, and production-ready'."
+      },
+      {
+        "type": "review",
+        "username": "matthew4l2",
+        "job": "Stripe payments and a user dashboard added to the client's own Next.js 15 app; not a takeover",
+        "note": "Work added inside an app that already existed, which is what a finish sprint does after the audit. The reviewer wrote that Sameem 'integrated Stripe payment API' in their app."
+      },
+      {
+        "type": "asset",
+        "href": "/reviews",
+        "label": "Our Fiverr record: 5.0 rating across 50+ projects since January 2022",
+        "what_it_proves": "A public record of delivered work for clients in the United States, United Kingdom, Canada and Hong Kong, with every review shown as written. None of the reviews describes taking over from a developer who left."
+      }
+    ],
+    "included": [
+      "A free 30-minute call on what you have, who holds each account and what to secure first",
+      "A list of every account the app runs on and who holds it, with the order to move them in",
+      "The audit, $400, credited to the paid step that follows: a clean-copy build, secrets in the code and its history, packages, half-finished features, and the code, database security, payments, hosting and store readiness",
+      "A written report you keep whatever you decide, with a keep, harden or rebuild verdict for each part and the fix estimated in $1,200 sprint weeks",
+      "Finish sprints at $1,200 a week that fix what the audit found and finish what was left half-built",
+      "Replacing the keys your previous developer could see and switching the app to the new ones, as the first job of the first sprint",
+      "All code and IP yours on final payment, on accounts in your name"
+    ],
+    "quoted_separately": [
+      "The Payments step: Stripe checkout and subscriptions from $1,200, Connect payouts to sellers from $2,400",
+      "The iOS and Android launch, from $2,400: see [Lovable App to the App Store](/solutions/lovable-app-to-app-store)",
+      "Moving the app off a builder's backend, such as Lovable Cloud, estimated in sprint weeks by the audit",
+      "A new build when the code can't be recovered, priced on the [pricing page](/pricing), from $2,900",
+      "Platform fees, paid by you to each platform: developer accounts, hosting and database plans",
+      "Monthly care after the free defect fixes in [the terms above](#terms): $1,500 a month, or a single release quoted per change"
+    ],
+    "faqs": [
+      {
+        "q": "My developer wants more money before handing over the code. What should I do?",
+        "a": "Read your contract and take legal advice before you pay or refuse, for the reasons [above](#wont-hand-over). Meanwhile, secure every account in your own name and keep copies of everything you can reach. On the free call we can tell you what the app would need either way, so you can weigh recovering the code against rebuilding it."
+      },
+      {
+        "q": "My developer handed everything over properly. Do I still need the audit?",
+        "a": "Usually, yes, for code you didn't watch being written: the audit is how we price the finish without guessing. If the job turns out to be one bug you can name and reproduce, the free call will say so, and a fixed-price gig will likely cost you less. If only payments are broken, the call can skip the audit and quote the Payments step."
+      },
+      {
+        "q": "Can you start before every account is transferred?",
+        "a": "The call and the audit can. The audit needs read access to the code, which can come before the rest: a repository your developer adds you to, or a full copy you hold. The fixes need the accounts in your name, because work done inside accounts someone else controls can be lost if they close them."
+      },
+      {
+        "q": "What should I ask my previous developer for, if they still reply?",
+        "a": "Everything on [the app handover checklist](/insights/app-handover-checklist), in one written message, so nothing depends on a call that never happens. Start with the transfers only they can begin and the repository with its full history and every branch; the checklist's [table of who has to act](/insights/app-handover-checklist#needs-the-developer) shows which those are."
+      },
+      {
+        "q": "An agency built my app, not a freelancer. Is the takeover different?",
+        "a": "Mostly in the paperwork. An agency often holds the accounts in its own company's name, its contract may say when the code and the accounts pass to you, and several people may have had access. Ask for a named contact for the handover, and have a lawyer read the contract if it ties the handover to a final payment."
+      },
+      {
+        "q": "What if my app is in a language or framework you don't work in?",
+        "a": "We say so on the free call, before you pay for anything. An audit is worth buying only from someone who can also do the fixes, or whose report another developer can act on, and the written report is yours to hand to anyone."
+      }
+    ],
+    "when_not_to_hire": "Don't hire us while your developer is still working and replying, only slowly: a direct conversation about dates and a written handover plan may be all you need. Don't hire us to get into accounts that aren't yours, or to settle a dispute over payment or ownership: that is a lawyer's work, and we stay out of it.\n\nIf one bug you can name and reproduce is all that's wrong, a fixed-price gig will likely cost you less than our audit. And if you need a team of five, or a committed launch date before anyone has read the code, we're the wrong fit. DevoraX is [two engineers](/team) in Pakistan (UTC+5), and the audit's estimate comes first.",
+    "related_slugs": [
+      "fix-vibe-coded-app",
+      "lovable-app-to-app-store"
+    ],
+    "secondary_cta": {
+      "label": "Open the app handover checklist",
+      "href": "/insights/app-handover-checklist"
+    },
+    "updated": "2026-11-30T00:00:00.000Z"
+  },
 ];
 
 /**
