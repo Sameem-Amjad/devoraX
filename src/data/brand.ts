@@ -89,4 +89,13 @@ export const FOUNDER_PROFILES: Profile[] = [
   { label: 'Personal site', url: 'https://sameemamjad.com' },
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/sameem-amjad-dev/' },
   { label: 'Fiverr', url: 'https://www.fiverr.com/sameemamjad' },
+  // Added 30 Nov 2026 at Sameem's request. Share-tracking parameters removed;
+  // PeoplePerHour is the address its pph.me/sameem-amjad short link redirects
+  // to (the page's own canonical URL).
+  { label: 'Upwork', url: 'https://www.upwork.com/freelancers/~01138a1c09cad4ab6e' },
+  {
+    label: 'PeoplePerHour',
+    url: 'https://www.peopleperhour.com/freelancer/sameem-amjad-senior-backend-full-stack-engineer-zzyjxjay',
+  },
+  { label: 'Freelancer.com', url: 'https://www.freelancer.com/u/sameemamjadarsu7' },
 ];
