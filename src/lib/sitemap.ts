@@ -28,6 +28,7 @@ import { PRIVACY_UPDATED, TERMS_UPDATED } from '@/data/legal';
 import { GLOSSARY, GLOSSARY_UPDATED } from '@/data/glossary';
 import { getCaseStudy, CASE_STUDY_CONTENT_UPDATED } from '@/data/caseStudyContent';
 import { INSIGHTS, insightUpdated } from '@/data/insights';
+import { TOOLS, toolsUpdated } from '@/data/tools';
 import { SOLUTIONS, solutionUpdated } from '@/data/solutions';
 import { isIndexable } from '@/data/projectIndex';
 import {
@@ -249,7 +250,14 @@ export function serviceEntries(): SitemapEntry[] {
     {
       url: absoluteUrl('/services'),
       lastModified: newest(
-        [PAGES_UPDATED_2026_11_07, new Date(OFFER_UPDATED), new Date(CATALOGUE_UPDATED)],
+        [
+          PAGES_UPDATED_2026_11_07,
+          new Date(OFFER_UPDATED),
+          new Date(CATALOGUE_UPDATED),
+          // Since 30 Nov 2026 /services lists every offer page that is not a
+          // homepage door ("More specific situations"), with its price line.
+          ...SOLUTIONS.filter((s) => s.kind === 'offer').map((s) => new Date(solutionUpdated(s))),
+        ],
         PAGES_UPDATED_2026_11_07
       ),
     },
@@ -304,6 +312,15 @@ export function insightEntries(): SitemapEntry[] {
     ...articles,
     ...(GLOSSARY.length
       ? [{ url: absoluteUrl('/glossary'), lastModified: new Date(GLOSSARY_UPDATED) }]
+      : []),
+    // The free tools (30 Nov 2026) sit with the other reference material. The hub
+    // exists only while it has a tool to list (app/tools/page.tsx 404s
+    // otherwise), and is as fresh as its newest tool.
+    ...(TOOLS.length
+      ? [
+          { url: absoluteUrl('/tools'), lastModified: new Date(toolsUpdated() as string) },
+          ...TOOLS.map((t) => ({ url: absoluteUrl(`/tools/${t.slug}`), lastModified: new Date(t.updated) })),
+        ]
       : []),
   ];
 }

@@ -39,17 +39,33 @@ function techTokens(text: string): Set<string> {
  * gave all 25 studies the same two articles and left the other three linked
  * from the /insights index alone.
  */
+/**
+ * The articles these links choose from: the five published before 30 November
+ * 2026. Fixed, because the rotation below depends on the pool's size and order,
+ * so a newer article would reshuffle every project page's links. Published
+ * pages are not changed by new work (owner decision, 30 Nov 2026); a new
+ * article reaches readers through /insights and its own links instead.
+ */
+const RELATED_POOL = new Set([
+  'react-native-vs-flutter-production-experience',
+  'supabase-vs-firebase-marketplace-backends',
+  'sharetribe-vs-custom-marketplace-build',
+  'what-a-3000-mvp-budget-gets-you',
+  'vibe-coded-app-security-checklist',
+]);
+const POOL = INSIGHTS.filter((a) => RELATED_POOL.has(a.slug));
+
 function relatedInsights(studyText: string, id: number) {
   const study = studyText.toLowerCase();
   const studyTokens = techTokens(study);
-  return INSIGHTS.map((a, i) => {
+  return POOL.map((a, i) => {
     const title = a.title.toLowerCase();
     let score = 0;
     for (const tok of techTokens(title)) if (studyTokens.has(tok)) score++;
     for (const topic of ['marketplace', 'sharetribe', 'mvp']) {
       if (title.includes(topic) && study.includes(topic)) score++;
     }
-    return { a, score, turn: (i + id) % INSIGHTS.length };
+    return { a, score, turn: (i + id) % POOL.length };
   })
     .sort((x, y) => y.score - x.score || x.turn - y.turn)
     .slice(0, 2)

@@ -15,7 +15,7 @@
  */
 import Link from 'next/link';
 import { ArrowRight } from 'lucide-react';
-import { DOOR_LINKS, MARKETPLACE_LINK, MARKET_LINKS, type WayIn } from '@/data/siteNav';
+import { DOOR_LINKS, MARKETPLACE_LINK, MARKET_LINKS, MORE_OFFER_LINKS, type WayIn } from '@/data/siteNav';
 
 const linkClass =
   'inline-flex items-center gap-1.5 font-semibold text-teal-400 underline underline-offset-4 hover:text-teal-300';
@@ -65,6 +65,32 @@ export function DoorSections() {
             </div>
           ))}
         </div>
+
+        {MORE_OFFER_LINKS.length > 0 && (
+          <div className="mt-12">
+            <h3 className="text-xl font-bold text-white">More specific situations</h3>
+            <div className="mt-6 grid gap-6 md:grid-cols-3">
+              {MORE_OFFER_LINKS.map((d) => (
+                <div
+                  key={d.id}
+                  id={d.id}
+                  className="scroll-mt-32 flex flex-col rounded-2xl border border-white/10 bg-[#0a0a0a] p-7"
+                >
+                  <h4 className="text-lg font-bold text-white">{d.title}</h4>
+                  <p className="mt-3 flex-grow text-sm leading-relaxed text-gray-400">{d.body}</p>
+                  {d.price && (
+                    <p className="mt-4 border-t border-white/5 pt-4 text-sm font-semibold text-gray-300">
+                      {d.price}
+                    </p>
+                  )}
+                  <p className="mt-4">
+                    <DoorLink door={d} />
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         <div
           id={MARKETPLACE_LINK.id}

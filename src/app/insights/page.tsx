@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { INSIGHTS, isChecklist } from '@/data/insights';
+import { INSIGHTS, isChecklist, isGuide } from '@/data/insights';
+import { readingMinutes } from '@/lib/insightWords';
 import { JsonLd } from '@/components/seo/structured-data';
 import { SITE_URL, absoluteUrl, breadcrumbNode, webPageNode } from '@/lib/seo';
 
@@ -107,7 +108,9 @@ export default function InsightsPage() {
                   <p className="mt-5 font-mono text-xs uppercase tracking-widest text-teal-500/70">
                     {isChecklist(a)
                       ? `${a.items.length} checks · checklist`
-                      : `${a.word_count.toLocaleString('en-US')} words · data-backed`}
+                      : isGuide(a)
+                        ? `${readingMinutes(a)} min read · guide`
+                        : `${a.word_count.toLocaleString('en-US')} words · data-backed`}
                   </p>
                 </Link>
               ))}

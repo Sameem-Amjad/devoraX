@@ -94,7 +94,80 @@ export type ChecklistInsight = InsightBase & {
   updated: string;
 };
 
-export type Insight = ResearchInsight | ChecklistInsight;
+/**
+ * A code, SQL or configuration example in a guide. Rendered as a <figure> with
+ * the caption, never run. `code` is the literal text, newlines included.
+ */
+export type GuideCode = {
+  /** What the example is, in a sentence: shown above it and read by screen readers. */
+  caption: string;
+  lang: 'sql' | 'ts' | 'tsx' | 'js' | 'bash' | 'json' | 'text' | 'toml' | 'yaml' | 'xml' | 'swift' | 'kotlin' | 'dart' | 'http' | 'env';
+  /** The file it belongs in, when that matters: "app/api/stripe/webhook/route.ts". */
+  filename?: string;
+  code: string;
+};
+
+/** One numbered step in a guide section. */
+export type GuideStep = {
+  heading: string;
+  /** Paragraphs and links, the same text format as section bodies. */
+  body: string;
+  code?: GuideCode;
+};
+
+/**
+ * A guide section: the body first, then (in this order, each optional) bullet
+ * points, numbered steps, code examples, a table, a callout, and closing text.
+ * Every guide section has an id, because the guide's contents list links to it.
+ */
+export type GuideSection = InsightSection & {
+  id: string;
+  bullets?: string[];
+  steps?: GuideStep[];
+  code?: GuideCode[];
+  /** A boxed note: 'warning' for a security or data-loss risk, 'note' otherwise. */
+  callout?: { tone: 'warning' | 'note'; text: string };
+  /** Paragraphs after the steps, code and table. */
+  after?: string;
+};
+
+/** An official or primary source a guide relies on, with the date it was read. */
+export type GuideSource = { label: string; url: string; read: string };
+
+/**
+ * A guide (`kind: 'guide'`, 30 Nov 2026) answers one engineering problem that
+ * founders and developers with a half-finished app run into: why it happens,
+ * how to diagnose it, how to fix it, and when the fix is bigger than a patch.
+ * Like the checklist, it is written from platform documentation (cited in
+ * `sources`, dated), not from the portfolio, and it says what it does not
+ * cover. Its examples are teaching examples, never a claim about a client's
+ * project. `get_help` closes it with the DevoraX page that sells the matching
+ * work, so the guide stays useful on its own and the next step is one link.
+ */
+export type GuideInsight = Omit<InsightBase, 'sections'> & {
+  kind: 'guide';
+  sections: GuideSection[];
+  published: string;
+  updated: string;
+  /** Who it is for, one line: "Founders and developers with a Lovable or Bolt app on Supabase". */
+  audience: string;
+  sources: GuideSource[];
+  /** When the problem is bigger than this page, and which DevoraX page covers that work. */
+  get_help: {
+    heading: string;
+    body: string;
+    /** A path on this site: "/solutions/fix-vibe-coded-app". */
+    href: string;
+    /** The link's anchor text: the target page's own label. */
+    label: string;
+  };
+  /** Paths on this site worth reading next, in order: guides, tools, checklists, service pages. */
+  related: string[];
+  /** Counted from the rendered text (code excluded) when absent. */
+  word_count?: number;
+};
+
+export type Insight = ResearchInsight | ChecklistInsight | GuideInsight;
 
 /**
  * Populated by the research generator; checklists are written by hand.
@@ -1666,7 +1739,937 @@ export const INSIGHTS: Insight[] = [
       "How long fixes will take or what they will cost for your app, which depends on what the checks find."
     ],
     "updated": "2026-11-16T00:00:00.000Z"
-  }
+  },
+  {
+    "kind": "guide",
+    "slug": "supabase-rls-multi-vendor-marketplace",
+    "title": "Supabase RLS for a multi-vendor marketplace: buyer, vendor and admin policies that hold up",
+    "seo_title": "Supabase RLS for a Multi-Vendor Marketplace",
+    "published": "2026-11-30T00:00:00.000Z",
+    "updated": "2026-11-30T00:00:00.000Z",
+    "meta_description": "A tested Supabase RLS setup for a multi-vendor marketplace: vendors see only their own order lines, buyers their own orders, admins everything.",
+    "summary_answer": "In a multi-vendor marketplace on Supabase, one order can hold lines from several vendors, so the order and its lines need different owners. Give every order line its own vendor_id that the database copies from the product, keep the delivery address in its own table, store roles in tables users cannot write, check vendor membership through a security definer function in a private schema, and let a vendor's status decide whether its products are on sale. Then test as each buyer, each vendor, an admin and a signed-out visitor, and expect exact row counts.",
+    "audience": "Founders and developers with a marketplace on Supabase, whether Lovable or Bolt generated it or it was written by hand, who need vendors, buyers and admins kept apart.",
+    "sections": [
+      {
+        "id": "what-has-to-hold",
+        "heading": "What a marketplace database has to enforce",
+        "body": "A multi-vendor marketplace has three kinds of signed-in user writing to the same tables. Buyers create orders. Vendors list products and fulfil the lines of those orders that are theirs. An admin approves vendors and sees everything. On Supabase the browser talks to the database directly with the public key, so every one of those rules has to live in Postgres, as row-level security (RLS) policies and grants. A rule that only exists in the interface is a hidden button, not a permission.\n\nWhat makes a marketplace harder than a typical SaaS app is the basket. One checkout can hold a shirt from Vendor X and two scarves from Vendor Y. The order belongs to the buyer, but each line belongs to a different vendor, and Vendor X must be able to ship its shirt to the buyer's address without seeing what the buyer bought from Vendor Y or what the whole basket cost. Most multi-tenant RLS tutorials assume one owner per row. Here, one purchase has several.\n\nThis guide is about that data model and its policies. If the Security Advisor says a table has RLS switched off, start with [RLS disabled in public](https://sameemamjad.com/guides/supabase-rls-disabled-in-public). If requests fail with error 42501, see [permission denied for table](https://sameemamjad.com/guides/supabase-permission-denied-for-table-42501). Come back here when RLS is on and the question is who should see which order.\n\nThe table below is the target. Every SQL snippet in this guide was run on PostgreSQL 18.3 with Supabase's anon, authenticated and service_role roles and its auth.uid() function recreated locally. It was not run on a live Supabase project.",
+        "table": {
+          "caption": "Who may do what, table by table",
+          "headers": [
+            "Table",
+            "Buyer",
+            "Vendor member",
+            "Admin",
+            "Signed out"
+          ],
+          "rows": [
+            [
+              "vendors",
+              "Read active vendors",
+              "Read active vendors and its own; rename its own",
+              "Read all; approve or suspend, which puts its products on or off sale",
+              "Read active vendors"
+            ],
+            [
+              "vendor_members",
+              "No access",
+              "Read its own team",
+              "Add and remove members",
+              "No access"
+            ],
+            [
+              "products",
+              "Read active products of active vendors",
+              "Add, edit and archive its own, visible to it even while pending; never move one to another vendor",
+              "Read and edit all",
+              "Read active products of active vendors"
+            ],
+            [
+              "orders",
+              "Create and read own orders",
+              "No access",
+              "Read all",
+              "No access"
+            ],
+            [
+              "order_items",
+              "Add lines to own unpaid order; read all lines of own orders",
+              "Read and fulfil its own lines only",
+              "Read all; any status change",
+              "No access"
+            ],
+            [
+              "order_shipping",
+              "Add to own unpaid order; read own",
+              "Read the address once it has a paid line in the order",
+              "Read all",
+              "No access"
+            ],
+            [
+              "vendor_payout_accounts",
+              "No access",
+              "Read its own; never write",
+              "Read all; never write from the browser",
+              "No access"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "why-it-leaks",
+        "heading": "Why generated marketplace schemas leak",
+        "body": "RLS filters rows. It does not filter columns, and it knows nothing about baskets. Three consequences catch most marketplaces.\n\nFirst, a policy decides whether a whole row is visible. If vendors need the buyer's address and the address lives on orders, any policy that shows Vendor X that order also shows its total, its payment status and anything else stored on it. The fix is in the schema, not the policy: put the part of the order a vendor needs in its own table.\n\nSecond, the rule that a vendor sees order lines for its own products needs to know which vendor a line belongs to. If that is only knowable by joining order_items to products to vendor_members, every read pays for the join, and a generated policy often drops the vendor condition altogether to make an error go away.\n\nThird, the role has to come from somewhere the user cannot edit. AI builders often store it in a role column on profiles that the user's own update policy covers, or in user metadata, which Supabase's RLS guide says \"can be modified by authenticated end users\" (read 30 November 2026). Either way, a user can promote themselves.\n\nTwo background facts from Supabase's docs matter before you write anything. As of November 2026, the RLS guide says \"Views bypass RLS by default because they are usually created with the postgres user.\" And since 30 October 2026, new tables in the public schema of every project no longer receive Data API grants automatically, according to [Supabase's announcement](https://github.com/orgs/supabase/discussions/45329). A new table that returns 42501 may be missing a grant rather than a policy."
+      },
+      {
+        "id": "common-mistakes",
+        "heading": "Common mistakes in AI-generated marketplace schemas",
+        "body": "These turn up again and again in marketplaces generated by AI builders, and each one below was reproduced on the test database used throughout this guide.",
+        "bullets": [
+          "vendor_id taken from the client. The browser sends vendor_id with a new order line or product, and the insert policy only checks that someone is signed in. A buyer can attribute a line to the wrong vendor, which misroutes payouts, and a vendor can list products under a competitor's shop. The database should copy vendor_id from the product, and any vendor_id the client does send must be checked against the caller's memberships.",
+          "A role in user_metadata or in an editable profile column. A policy that tests auth.jwt() -> 'user_metadata' ->> 'role' = 'admin' hands every order to anyone who edits their own metadata. On the test database, buyer B with an admin role in user_metadata saw all 3 orders instead of her 1. Supabase's Security Advisor reports this as 0015_rls_references_user_metadata, at ERROR level.",
+          "A \"vendors can read orders\" policy with no vendor condition. Checking only that the caller belongs to some vendor gives every vendor every order line. On the test database, Vendor X saw all 4 order lines, including buyer B's belt from Vendor Y, instead of its own 2.",
+          "Vendor approval that changes nothing. A vendors.status column that the product policies and the checkout never read is decoration: a pending vendor's products go on sale the moment they are listed, and a suspended vendor keeps selling. The storefront policy and the pricing trigger both have to check that the vendor is active.",
+          "Views without security_invoker. A vendor dashboard view that joins order lines, products and addresses runs with its owner's rights unless told otherwise. Vendor X read 4 rows and 4 addresses through such a view; after setting security_invoker = true it read 2 rows and 1 address.",
+          "A membership policy that queries its own table. Writing the vendor_members policy as a subquery on vendor_members fails with \"infinite recursion detected in policy\", error 42P17, and the usual reaction is to loosen the policy until the error stops. The fix is a security definer helper, in step 2.",
+          "Prices and totals sent by the browser. If the client writes the unit price or the total, a buyer can pay what they like. The database, or server code, has to set them from the product.",
+          "The secret key in the admin screen. An admin page that calls Supabase with the service_role key, or a key starting sb_secret_, ships that key to every browser that loads it, and Supabase's API keys page says a secret key \"bypasses every Row Level Security policy you have\".",
+          "Policies without TO. A policy with no TO clause applies to public, which includes signed-out visitors."
+        ],
+        "code": [
+          {
+            "caption": "Two policies to search your project for. Neither belongs in a marketplace.",
+            "lang": "sql",
+            "code": "-- Mistake: any vendor reads every order line in the marketplace.\ncreate policy \"vendors can read order items\" on public.order_items\n  for select to authenticated\n  using (exists (select 1 from public.vendor_members where user_id = (select auth.uid())));\n\n-- Mistake: the admin check reads user_metadata, which the user can edit.\ncreate policy \"admins read all orders\" on public.orders\n  for select to authenticated\n  using ((auth.jwt() -> 'user_metadata' ->> 'role') = 'admin');"
+          }
+        ],
+        "callout": {
+          "tone": "warning",
+          "text": "If one of your policies reads user_metadata, assume any signed-in user could already read what it protects. Fix the policy first, then work out what was exposed."
+        }
+      },
+      {
+        "id": "diagnose",
+        "heading": "How to check the marketplace you already have",
+        "body": "Start with what Supabase already measures. The Security Advisor (in the dashboard under Advisors, or supabase db advisors in the CLI, as of November 2026) flags tables without RLS, always-true policies, security definer views and policies that read user metadata. Our [Supabase RLS checker](/tools/supabase-rls-checker) runs a similar read-only check from one query you paste into the SQL editor.\n\nNeither knows your marketplace, so read the policies on the order tables yourself. The query below lists them. For each SELECT policy on order_items, ask two questions. Does it name the vendor of this line, through vendor_id and the caller's memberships? Does it name the buyer, through the parent order? A policy that only checks that auth.uid() is not null, that auth.role() is authenticated, or that the caller belongs to any vendor is a leak. Roles shown as {public} mean the policy has no TO clause.\n\nThen run the impersonation tests from step 6 against a copy of your project, with real user ids from auth.users. Row counts higher than they should be are the clearest signal you will get.",
+        "code": [
+          {
+            "caption": "List the marketplace policies, and any views that skip the caller's RLS",
+            "lang": "sql",
+            "code": "-- Every policy on the marketplace tables: who it applies to and what it checks.\nselect tablename, policyname, cmd, roles, qual as using_expression, with_check\nfrom pg_policies\nwhere schemaname = 'public'\n  and tablename in ('vendors', 'vendor_members', 'vendor_payout_accounts', 'products',\n                    'orders', 'order_items', 'order_shipping')\norder by tablename, cmd, policyname;\n\n-- Views in public that run with their owner's rights instead of the caller's.\nselect c.relname as view_name\nfrom pg_class c\njoin pg_namespace n on n.oid = c.relnamespace\nwhere n.nspname = 'public'\n  and c.relkind = 'v'\n  and not coalesce(\n    (select lower(o.option_value) in ('true', 'on', 'yes', '1')\n       from pg_options_to_table(c.reloptions) as o\n      where o.option_name = 'security_invoker'),\n    false);"
+          }
+        ]
+      },
+      {
+        "id": "schema",
+        "heading": "Step 1: a schema where ownership is in the data",
+        "body": "Four decisions do most of the work.\n\nRoles live in tables the user cannot write. Being a buyer is the default for any signed-in user. Being a vendor is a row in vendor_members, which only an admin or server code adds. Being an admin is a row in private.admins, in a schema the Data API does not expose. Supabase's column privileges page recommends this shape: \"RLS policies in combination with a dedicated table for handling user roles\" (read 30 November 2026). Nothing on profiles decides access.\n\nEvery order line carries its own vendor_id. It duplicates products.vendor_id on purpose. The vendor policy becomes a check on an indexed column of the line itself instead of a join through products, and the line keeps its vendor even if the catalogue changes later. The database fills it in, as step 4 shows.\n\nThe address a vendor ships to sits in order_shipping, apart from orders. A vendor gets the shipping row for orders where it has a paid line, and never the orders row, so it never sees the rest of the basket or its payment status.\n\nPayout details sit in vendor_payout_accounts, not on vendors. The storefront reads vendors and has no reason to read a Stripe account id. That table is read-only from the browser and written by server code when Stripe reports changes, which is the territory of [Stripe Connect marketplace payments](/solutions/stripe-connect-marketplace-payments).\n\nThe [Multi-Vendor Marketplace Development](/solutions/multi-vendor-marketplace-development) page describes the same principle on Afriva, a DevoraX client's fashion marketplace on Next.js 15 and Supabase: row-level security and database triggers keep shoppers to their own orders and sellers to orders for their own products, and the database sets every price. The schema below is a teaching example written for this guide, not Afriva's.",
+        "code": [
+          {
+            "caption": "The tables, with an index on every column a policy filters on",
+            "lang": "sql",
+            "code": "-- Roles live in tables users cannot write: private.admins and public.vendor_members.\ncreate schema if not exists private;\n\ncreate table private.admins (\n  user_id uuid primary key references auth.users (id) on delete cascade,\n  added_at timestamptz not null default now()\n);\n\ncreate table public.profiles (\n  id uuid primary key references auth.users (id) on delete cascade,\n  display_name text,\n  created_at timestamptz not null default now()\n);\n\ncreate table public.vendors (\n  id uuid primary key default gen_random_uuid(),\n  name text not null,\n  status text not null default 'pending'\n    check (status in ('pending', 'active', 'suspended')),\n  created_at timestamptz not null default now()\n);\n\ncreate table public.vendor_members (\n  user_id uuid not null references auth.users (id) on delete cascade,\n  vendor_id uuid not null references public.vendors (id) on delete cascade,\n  role text not null default 'staff' check (role in ('owner', 'staff')),\n  primary key (user_id, vendor_id)\n);\n\n-- Payout details sit in their own table, so the storefront never reads them.\ncreate table public.vendor_payout_accounts (\n  vendor_id uuid primary key references public.vendors (id) on delete cascade,\n  stripe_account_id text,\n  payouts_enabled boolean not null default false,\n  updated_at timestamptz not null default now()\n);\n\ncreate table public.products (\n  id uuid primary key default gen_random_uuid(),\n  vendor_id uuid not null references public.vendors (id),\n  name text not null,\n  price_cents integer not null check (price_cents >= 0),\n  stock integer not null default 0 check (stock >= 0),\n  is_active boolean not null default true,\n  created_at timestamptz not null default now()\n);\n\ncreate table public.orders (\n  id uuid primary key default gen_random_uuid(),\n  buyer_id uuid not null default auth.uid() references auth.users (id),\n  status text not null default 'pending_payment'\n    check (status in ('pending_payment', 'paid', 'cancelled', 'refunded')),\n  created_at timestamptz not null default now()\n);\n\n-- The part of the order a vendor needs to ship, split from the order itself.\ncreate table public.order_shipping (\n  order_id uuid primary key references public.orders (id) on delete cascade,\n  recipient_name text not null,\n  address text not null,\n  phone text\n);\n\ncreate table public.order_items (\n  id bigint generated always as identity primary key,\n  order_id uuid not null references public.orders (id) on delete cascade,\n  product_id uuid not null references public.products (id),\n  vendor_id uuid not null references public.vendors (id),\n  quantity integer not null check (quantity > 0),\n  unit_price_cents integer not null check (unit_price_cents >= 0),\n  status text not null default 'awaiting_payment'\n    check (status in ('awaiting_payment', 'to_ship', 'shipped', 'delivered', 'cancelled')),\n  created_at timestamptz not null default now()\n);\n\n-- Index every column a policy filters on.\ncreate index on public.vendor_members (vendor_id);\ncreate index on public.products (vendor_id);\ncreate index on public.orders (buyer_id);\ncreate index on public.order_items (order_id);\ncreate index on public.order_items (vendor_id);\ncreate index on public.order_items (product_id);"
+          }
+        ]
+      },
+      {
+        "id": "helper-functions",
+        "heading": "Step 2: membership checks through security definer helpers",
+        "body": "Policies on several tables need the same two answers: which vendors does the caller belong to, and is the caller an admin. Both come from tables the caller cannot read freely, and vendor_members has its own policy that needs the first answer, which is where the recursion error comes from. A security definer function answers both questions with its owner's rights, so the lookup is not filtered by the policies it serves.\n\nSupabase's RLS guide (read 30 November 2026) sets the rules for these functions, and the snippet follows them. Set search_path = '' and schema-qualify every name, because otherwise \"a caller can point an unqualified name at their own object and run it with the function owner's privileges\". Keep them out of exposed schemas, because \"a security definer function in an exposed schema is callable over the Data API with the creator's privileges\"; the private schema is not exposed unless you add it in the API settings. Revoke execute from public, then grant it to the roles whose policies call it.\n\nOne detail came out of testing: grant usage on private to service_role as well. Server code with the secret key bypasses RLS, but its updates still fire the guard triggers from step 4, and those call private.is_admin(). Without that grant, the simulated payment webhook's update failed with \"permission denied for schema private\".",
+        "code": [
+          {
+            "caption": "Two helpers in a private schema: the caller's vendors, and whether the caller is an admin",
+            "lang": "sql",
+            "code": "-- Helper functions: security definer, pinned search_path, in a schema the API does not expose.\ncreate function private.is_admin()\nreturns boolean\nlanguage sql\nstable\nsecurity definer\nset search_path = ''\nas $$\n  select exists (\n    select 1 from private.admins\n    where user_id = (select auth.uid())\n  );\n$$;\n\ncreate function private.my_vendor_ids()\nreturns setof uuid\nlanguage sql\nstable\nsecurity definer\nset search_path = ''\nas $$\n  select vendor_id from public.vendor_members\n  where user_id = (select auth.uid());\n$$;\n\nrevoke execute on function private.is_admin(), private.my_vendor_ids() from public, anon;\n-- service_role too: server code fires the triggers that call is_admin().\ngrant usage on schema private to authenticated, service_role;\ngrant execute on function private.is_admin(), private.my_vendor_ids() to authenticated, service_role;"
+          },
+          {
+            "caption": "The per-row variant many tutorials show: correct, but called once for every row a query scans",
+            "lang": "sql",
+            "code": "create function private.is_vendor_member(p_vendor_id uuid)\nreturns boolean\nlanguage sql\nstable\nsecurity definer\nset search_path = ''\nas $$\n  select exists (\n    select 1 from public.vendor_members\n    where vendor_id = p_vendor_id\n      and user_id = (select auth.uid())\n  );\n$$;\n\nrevoke execute on function private.is_vendor_member(uuid) from public, anon;\ngrant execute on function private.is_vendor_member(uuid) to authenticated;"
+          }
+        ],
+        "callout": {
+          "tone": "warning",
+          "text": "Do not create these helpers in public. A security definer function there becomes an RPC endpoint that signed-in or signed-out users can call, and the Security Advisor reports it as 0028 or 0029."
+        },
+        "after": "Three trade-offs come with them. A security definer function skips RLS inside its body, so it must only ever return facts about the caller, keyed on auth.uid(), never on an argument the caller controls. A bug in one of these helpers is a bug in every policy that calls it. The bypass also depends on ownership: Supabase notes that \"a security definer function only skips RLS when its owner can\". Here the owner is the role that owns the tables, and PostgreSQL exempts a table's owner from its RLS unless FORCE ROW LEVEL SECURITY is set. The test database used an owner that was neither a superuser nor allowed to bypass RLS, to confirm the helpers still work on that basis alone.\n\nThe second function, is_vendor_member(vendor_id), reads well in a policy, but it takes a value from the row, so Postgres has to call it once for every row it scans. my_vendor_ids() takes nothing from the row, so Postgres runs it once per query and compares each line against the result. The performance section has the numbers from the test database. Keep is_vendor_member for checks that touch one row, and use the set-returning form in SELECT policies."
+      },
+      {
+        "id": "grants-and-policies",
+        "heading": "Step 3: grants first, then one policy per command",
+        "body": "Grants decide whether a role may touch a table or column at all; policies decide which rows. Supabase's RLS guide describes these as two separate checks, and \"a missing grant raises a 42501 error before any policy runs\". Because grants on new tables are no longer automatic, write both.\n\nThe grants below revoke everything from anon and authenticated on the marketplace tables and grant back exactly what the policies need. Signed-out visitors get SELECT on vendors and products and nothing else, so an anonymous request for orders is refused outright instead of returning an empty list. Inserts and updates are granted per column. A buyer may insert order_id, product_id and quantity into order_items and nothing more, so a request that includes unit_price_cents or vendor_id fails before any policy is consulted; step 4 explains why that matters. service_role keeps full grants, because it bypasses RLS but not grants.\n\nThe policies come next, then a view for the vendor's order queue. What each part does is explained after the code.",
+        "code": [
+          {
+            "caption": "Grants: what each role may touch at all, column by column for writes",
+            "lang": "sql",
+            "code": "-- Grants decide which operations and columns a role may touch at all; policies then pick rows.\nrevoke all on public.profiles, public.vendors, public.vendor_members,\n  public.vendor_payout_accounts, public.products, public.orders,\n  public.order_shipping, public.order_items\n  from anon, authenticated;\n\n-- Signed-out visitors: the storefront only.\ngrant select on public.vendors, public.products to anon;\n\n-- Signed-in users: reads everywhere (policies filter the rows) ...\ngrant select on public.profiles, public.vendors, public.vendor_members,\n  public.vendor_payout_accounts, public.products, public.orders,\n  public.order_shipping, public.order_items\n  to authenticated;\n\n-- ... and writes only to the columns a person may set.\ngrant update (display_name) on public.profiles to authenticated;\ngrant update (name, status) on public.vendors to authenticated;\ngrant insert (user_id, vendor_id, role), delete on public.vendor_members to authenticated;\ngrant insert (vendor_id, name, price_cents, stock, is_active) on public.products to authenticated;\ngrant update (name, price_cents, stock, is_active) on public.products to authenticated;\ngrant insert (buyer_id) on public.orders to authenticated;\ngrant insert (order_id, recipient_name, address, phone) on public.order_shipping to authenticated;\ngrant insert (order_id, product_id, quantity) on public.order_items to authenticated;\ngrant update (status) on public.order_items to authenticated;\n\n-- Server code (secret key) keeps full access; it bypasses RLS but still needs grants.\ngrant all on public.profiles, public.vendors, public.vendor_members,\n  public.vendor_payout_accounts, public.products, public.orders,\n  public.order_shipping, public.order_items\n  to service_role;\n\nalter table public.profiles enable row level security;\nalter table public.vendors enable row level security;\nalter table public.vendor_members enable row level security;\nalter table public.vendor_payout_accounts enable row level security;\nalter table public.products enable row level security;\nalter table public.orders enable row level security;\nalter table public.order_shipping enable row level security;\nalter table public.order_items enable row level security;"
+          },
+          {
+            "caption": "Policies for every marketplace table, each with TO and WITH CHECK where rows are written",
+            "lang": "sql",
+            "code": "-- One policy per command, each role an OR branch, every policy TO a role.\n\n-- profiles\ncreate policy \"profiles: own, or all for admins\" on public.profiles\n  for select to authenticated\n  using (id = (select auth.uid()) or (select private.is_admin()));\n\ncreate policy \"profiles: update own\" on public.profiles\n  for update to authenticated\n  using (id = (select auth.uid()))\n  with check (id = (select auth.uid()));\n\n-- vendors\ncreate policy \"vendors: storefront sees active\" on public.vendors\n  for select to anon\n  using (status = 'active');\n\ncreate policy \"vendors: active, own, or all for admins\" on public.vendors\n  for select to authenticated\n  using (\n    status = 'active'\n    or id in (select private.my_vendor_ids())\n    or (select private.is_admin())\n  );\n\ncreate policy \"vendors: members and admins update\" on public.vendors\n  for update to authenticated\n  using (id in (select private.my_vendor_ids()) or (select private.is_admin()))\n  with check (id in (select private.my_vendor_ids()) or (select private.is_admin()));\n\n-- vendor_members: only admins (or server code) change who belongs to a vendor\ncreate policy \"vendor_members: own team, or all for admins\" on public.vendor_members\n  for select to authenticated\n  using (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()));\n\ncreate policy \"vendor_members: admins add\" on public.vendor_members\n  for insert to authenticated\n  with check ((select private.is_admin()));\n\ncreate policy \"vendor_members: admins remove\" on public.vendor_members\n  for delete to authenticated\n  using ((select private.is_admin()));\n\n-- vendor_payout_accounts: read-only in the browser, written by server code\ncreate policy \"payout accounts: members and admins read\" on public.vendor_payout_accounts\n  for select to authenticated\n  using (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()));\n\n-- products: shoppers see a product only while it and its vendor are both active\ncreate policy \"products: storefront sees active\" on public.products\n  for select to anon\n  using (\n    is_active\n    and exists (\n      select 1 from public.vendors v\n      where v.id = products.vendor_id and v.status = 'active'\n    )\n  );\n\ncreate policy \"products: active, own, or all for admins\" on public.products\n  for select to authenticated\n  using (\n    (\n      is_active\n      and exists (\n        select 1 from public.vendors v\n        where v.id = products.vendor_id and v.status = 'active'\n      )\n    )\n    or vendor_id in (select private.my_vendor_ids())\n    or (select private.is_admin())\n  );\n\ncreate policy \"products: vendors add to their own shop\" on public.products\n  for insert to authenticated\n  with check (vendor_id in (select private.my_vendor_ids()));\n\ncreate policy \"products: vendors edit own, admins edit all\" on public.products\n  for update to authenticated\n  using (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()))\n  with check (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()));\n\n-- orders: the buyer and admins; vendors never read this table\ncreate policy \"orders: buyer's own, or all for admins\" on public.orders\n  for select to authenticated\n  using (buyer_id = (select auth.uid()) or (select private.is_admin()));\n\ncreate policy \"orders: buyer creates own\" on public.orders\n  for insert to authenticated\n  with check (buyer_id = (select auth.uid()));\n\n-- order_items: the buyer of the order, the vendor of the item, admins\ncreate policy \"order_items: buyer, item's vendor, admins\" on public.order_items\n  for select to authenticated\n  using (\n    order_id in (select id from public.orders where buyer_id = (select auth.uid()))\n    or vendor_id in (select private.my_vendor_ids())\n    or (select private.is_admin())\n  );\n\ncreate policy \"order_items: buyer adds to own unpaid order\" on public.order_items\n  for insert to authenticated\n  with check (\n    order_id in (\n      select id from public.orders\n      where buyer_id = (select auth.uid()) and status = 'pending_payment'\n    )\n  );\n\ncreate policy \"order_items: item's vendor or admins update\" on public.order_items\n  for update to authenticated\n  using (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()))\n  with check (vendor_id in (select private.my_vendor_ids()) or (select private.is_admin()));\n\n-- order_shipping: the buyer, vendors with a paid item in the order, admins\ncreate policy \"order_shipping: buyer, paid vendors, admins\" on public.order_shipping\n  for select to authenticated\n  using (\n    order_id in (select id from public.orders where buyer_id = (select auth.uid()))\n    or order_id in (\n      select order_id from public.order_items\n      where vendor_id in (select private.my_vendor_ids())\n        and status <> 'awaiting_payment'\n    )\n    or (select private.is_admin())\n  );\n\ncreate policy \"order_shipping: buyer adds to own unpaid order\" on public.order_shipping\n  for insert to authenticated\n  with check (\n    order_id in (\n      select id from public.orders\n      where buyer_id = (select auth.uid()) and status = 'pending_payment'\n    )\n  );"
+          },
+          {
+            "caption": "A vendor order queue that runs with the caller's rights",
+            "lang": "sql",
+            "code": "-- A vendor's order queue: one row per line to ship, with the address once paid.\ncreate view public.vendor_queue\nwith (security_invoker = true) as\n  select oi.id, oi.order_id, p.name, oi.quantity, oi.status,\n         s.recipient_name, s.address\n  from public.order_items oi\n  join public.products p on p.id = oi.product_id\n  left join public.order_shipping s on s.order_id = oi.order_id\n  where oi.vendor_id in (select private.my_vendor_ids());\n\ngrant select on public.vendor_queue to authenticated;"
+          }
+        ],
+        "after": "Every policy names its role with TO, and wraps auth.uid() and private.is_admin() in a select, so Postgres evaluates them once per query instead of once per row. Supabase's performance guide recommends both. Where buyers, vendors and admins all read a table, one SELECT policy carries three OR branches. Separate permissive policies for the same role and command would return the same rows, but the Performance Advisor flags them as 0006_multiple_permissive_policies, because each one is evaluated.\n\nShoppers see a product only while the product is active and its vendor's status is active, so an admin's decision takes effect at once. A pending vendor can prepare its catalogue without anything going on sale, and suspending a vendor takes all its products off the storefront; the vendor itself and admins still see them through their own branches. Suspension stops new sales, not existing orders: a suspended vendor can still read and ship lines that were already paid for. If suspension should freeze fulfilment too, add the same status check to the order_items update policy.\n\nThe cross-vendor case lives in the order tables. A vendor reads order_items where vendor_id is one of its own, so in a basket shared with Vendor Y it sees only its own line. It reads order_shipping only for orders where it has a line past awaiting_payment, so an address reaches a vendor once the order is paid. It never reads orders. A buyer reads every line of their own orders, whoever sells them.\n\nWITH CHECK on every insert and update stops a row being written, or moved, outside the caller's reach. A buyer cannot add lines to someone else's order or to an order that is already paid, and a vendor cannot list a product under another vendor's id.\n\nThe view joins lines, products and addresses for a vendor's order queue. It is created with security_invoker = true (PostgreSQL 15 and later) so the caller's policies apply to every table it reads, and its where clause keeps a vendor who also shops on the marketplace from seeing their own purchases in the queue. As Vendor X, it returns the shirt from order 1 with its address, and the shirt from unpaid order 3 with no address."
+      },
+      {
+        "id": "protected-columns",
+        "heading": "Step 4: prices, vendor ids, statuses and payout fields the browser cannot set",
+        "body": "Some values must never come from the browser, whatever row they are on. Each gets the mechanism that suits it.\n\nPrice and vendor on an order line. The trigger price_order_item() copies vendor_id and price_cents from the product when the line is inserted, refuses archived products and products whose vendor is not active, and starts every line at awaiting_payment. With the column grants from step 3, a client cannot even send those values. This is why the database, not the browser, sets prices: the browser runs on the buyer's computer, and anything it sends can be edited before it leaves. On the test database, buyer A's attempt to insert a line at 1 cent failed with \"permission denied for table order_items\", and the same insert without a price came back with Vendor Y's id and the scarf's real price of 3,000 cents. The trigger could fill columns buyer A had no grant for, because Postgres checks the columns a statement names. The payment itself follows the same rule, which the [security checklist](/insights/vibe-coded-app-security-checklist#item-server-prices) covers.\n\nMoving a product to another vendor. products.vendor_id has an insert grant but no update grant, so a vendor chooses its own shop when listing and can never change it afterwards.\n\nStatus transitions. WITH CHECK sees only the new row, so it cannot express that shipped may only follow to_ship. A BEFORE UPDATE trigger can, because it sees both versions. guard_order_item_status() lets a vendor move its own lines from to_ship to shipped and from shipped to delivered, and nothing else; admins and server code may make any change, such as a cancellation. guard_vendor_status() does the same for vendor approval: a vendor may rename itself, but only an admin changes its status. The triggers are not security definer, so current_user is the caller: authenticated for a signed-in user's request, service_role for server code.\n\nPayout fields. Nobody in the browser has an insert or update grant on vendor_payout_accounts. Server code writes it with the secret key, typically from Stripe's account webhooks; [Stripe Connect marketplace payments](/solutions/stripe-connect-marketplace-payments) covers that side.",
+        "code": [
+          {
+            "caption": "Triggers: the database prices each line and decides who may change which status",
+            "lang": "sql",
+            "code": "-- 1. The database prices every line and records whose item it is.\n--    Archived products, and products of a pending or suspended vendor, are not for sale.\ncreate function private.price_order_item()\nreturns trigger\nlanguage plpgsql\nset search_path = ''\nas $$\nbegin\n  select p.vendor_id, p.price_cents\n    into new.vendor_id, new.unit_price_cents\n  from public.products p\n  join public.vendors v on v.id = p.vendor_id and v.status = 'active'\n  where p.id = new.product_id and p.is_active;\n\n  if not found then\n    raise exception 'product % is not for sale', new.product_id;\n  end if;\n\n  new.status := 'awaiting_payment';\n  return new;\nend;\n$$;\n\ncreate trigger order_items_price\n  before insert on public.order_items\n  for each row execute function private.price_order_item();\n\n-- 2. Vendors move their items forward one step; admins and server code may do more.\ncreate function private.guard_order_item_status()\nreturns trigger\nlanguage plpgsql\nset search_path = ''\nas $$\nbegin\n  if new.status is distinct from old.status\n     and current_user = 'authenticated'\n     and not private.is_admin()\n     and (old.status, new.status) not in (('to_ship', 'shipped'), ('shipped', 'delivered'))\n  then\n    raise exception 'order item status cannot go from % to %', old.status, new.status\n      using errcode = '42501';\n  end if;\n  return new;\nend;\n$$;\n\ncreate trigger order_items_status_guard\n  before update of status on public.order_items\n  for each row execute function private.guard_order_item_status();\n\n-- 3. Only an admin approves or suspends a vendor.\ncreate function private.guard_vendor_status()\nreturns trigger\nlanguage plpgsql\nset search_path = ''\nas $$\nbegin\n  if new.status is distinct from old.status\n     and current_user = 'authenticated'\n     and not private.is_admin()\n  then\n    raise exception 'only an admin can change a vendor''s status'\n      using errcode = '42501';\n  end if;\n  return new;\nend;\n$$;\n\ncreate trigger vendors_status_guard\n  before update of status on public.vendors\n  for each row execute function private.guard_vendor_status();\n\nrevoke execute on function private.price_order_item(),\n  private.guard_order_item_status(), private.guard_vendor_status()\n  from public, anon, authenticated;"
+          }
+        ],
+        "after": "Supabase's column privileges page (read 30 November 2026) calls them \"an advanced feature\" and warns that \"Restricted roles cannot use the wildcard operator (*) on the affected table.\" Here SELECT stays granted on whole tables and only inserts and updates are limited, so select * still works. What breaks is a client that sends the whole row back on update, including vendor_id or unit_price_cents: that request now fails with 42501. Send only the fields that changed.\n\nIf column grants feel too easy to forget, the alternative is a trigger that rejects changes to protected columns. It costs more code, and that code has to change whenever the table does."
+      },
+      {
+        "id": "admin-access",
+        "heading": "Step 5: admin access without the secret key in the browser",
+        "body": "An admin is an ordinary signed-in user with a row in private.admins. The admin screens use the same publishable key as the rest of the app. Every policy has a (select private.is_admin()) branch, so the admin's own session reads all orders, lines and payout accounts, and the guard triggers let an admin make status changes vendors cannot. Nothing in the admin's browser is more powerful than the admin's own login, and deleting the row from private.admins takes effect on that user's next query.\n\nAdding an admin is a one-line insert you run in the SQL editor. There is deliberately no policy that lets anyone insert into private.admins from the app: on the test database, buyer A's attempt failed with \"permission denied for table admins\".\n\nSome admin actions move money: refunds, releasing payouts, changing a connected account. Those belong in server code, such as an Edge Function, that verifies the caller's session, checks that the user is in private.admins, and only then uses the secret key, which never leaves the server. Supabase's API keys page says never to put a secret key in a web page or a shipped app, and never to use one in a browser, \"even on localhost\".\n\nIf you prefer the role in the user's token, Supabase's RLS guide says raw_app_meta_data \"cannot be updated by the user, so it's a good place to store authorization data\". The alternative is_admin() below reads it. The trade-off is timing: a token carries the claims it was issued with, so promoting or removing an admin takes effect only when that user's token is refreshed, while the table version takes effect at once. On the test database, buyer B with an admin role in app_metadata saw 3 orders, and with the same role in user_metadata saw only her own 1.",
+        "code": [
+          {
+            "caption": "Make someone an admin, from the SQL editor",
+            "lang": "sql",
+            "code": "-- Make someone an admin: run in the SQL editor (as postgres), never from the app.\ninsert into private.admins (user_id)\nvalues ('00000000-0000-0000-0000-0000000000e5');"
+          },
+          {
+            "caption": "Alternative is_admin(): read the role from app_metadata, which users cannot edit",
+            "lang": "sql",
+            "code": "-- Alternative: read the admin flag from app_metadata, which users cannot edit.\ncreate or replace function private.is_admin()\nreturns boolean\nlanguage sql\nstable\nsecurity definer\nset search_path = ''\nas $$\n  select coalesce((select auth.jwt() -> 'app_metadata' ->> 'role') = 'admin', false);\n$$;"
+          }
+        ]
+      },
+      {
+        "id": "test-policies",
+        "heading": "Step 6: test every role, including signed-out visitors",
+        "body": "Supabase's RLS guide (read 30 November 2026) says: \"Until the suite passes, you don't know whether the policies do what you intended.\" The quickest test is SQL that impersonates each person with set local role and set local request.jwt.claim.sub, inside a transaction you roll back. Run it in psql or the SQL editor, against a copy of your project if it holds real data.\n\nThe test data: Vendor X sells a shirt and has an archived tote. Vendor Y sells a scarf and a belt. Vendor Z is a pending applicant's shop. Order 1 is buyer A's, paid, with one shirt from Vendor X and two scarves from Vendor Y. Order 2 is buyer B's, paid, with a belt from Vendor Y. Order 3 is buyer A's, unpaid, with one shirt from Vendor X. Write the expected counts down before running anything; the table shows what came back, which matched what we expected.",
+        "code": [
+          {
+            "caption": "Impersonate one person and count what each table returns",
+            "lang": "sql",
+            "code": "-- One block per person. Change the id, run, compare with the table below.\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';  -- vendor X\n\nselect\n  (select count(*) from public.vendors)                as vendors,\n  (select count(*) from public.products)               as products,\n  (select count(*) from public.orders)                 as orders,\n  (select count(*) from public.order_items)            as order_items,\n  (select count(*) from public.order_shipping)         as shipping,\n  (select count(*) from public.vendor_payout_accounts) as payout_accounts;\n\nrollback;"
+          },
+          {
+            "caption": "The same check for a signed-out visitor",
+            "lang": "sql",
+            "code": "-- A signed-out visitor: the storefront tables answer, the order tables refuse.\nbegin;\nset local role anon;\nselect\n  (select count(*) from public.vendors)  as vendors,\n  (select count(*) from public.products) as products;\nrollback;\n\nbegin;\nset local role anon;\nselect count(*) from public.orders;  -- ERROR: permission denied for table orders\nrollback;"
+          },
+          {
+            "caption": "The cross-vendor case: Vendor X opens an order it shares with Vendor Y",
+            "lang": "sql",
+            "code": "-- Vendor X opens order 1, which also holds two scarves from Vendor Y.\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';\n\nselect oi.id, p.name, oi.quantity, oi.unit_price_cents, oi.status, s.address\nfrom public.order_items oi\njoin public.products p on p.id = oi.product_id\nleft join public.order_shipping s on s.order_id = oi.order_id\nwhere oi.order_id = '30000000-0000-0000-0000-000000000001';\n\nselect count(*) from public.orders\nwhere id = '30000000-0000-0000-0000-000000000001';  -- 0: vendors never read orders\n\nrollback;"
+          },
+          {
+            "caption": "Writes that must fail, and one that must touch only the caller's own line",
+            "lang": "sql",
+            "code": "-- Buyer A sends her own price: ERROR permission denied for table order_items\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';\ninsert into public.order_items (order_id, product_id, quantity, unit_price_cents)\nvalues ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000003', 1, 1);\nrollback;\n\n-- Buyer A adds a line to buyer B's order: ERROR new row violates row-level security policy\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';\ninsert into public.order_items (order_id, product_id, quantity)\nvalues ('30000000-0000-0000-0000-000000000002', '20000000-0000-0000-0000-000000000003', 1);\nrollback;\n\n-- Vendor X marks all of order 1 shipped: UPDATE 1, her line only\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';\nupdate public.order_items set status = 'shipped'\nwhere order_id = '30000000-0000-0000-0000-000000000001'\nreturning id, vendor_id, status;\nrollback;\n\n-- Vendor X skips a step: ERROR order item status cannot go from to_ship to delivered\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';\nupdate public.order_items set status = 'delivered' where id = 1;\nrollback;\n\n-- The applicant approves her own pending vendor: ERROR only an admin can change a vendor's status\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f6';\nupdate public.vendors set status = 'active'\nwhere id = '10000000-0000-0000-0000-000000000003';\nrollback;"
+          },
+          {
+            "caption": "Vendor status: suspend one vendor, let a pending one list a product, then look as a shopper",
+            "lang": "sql",
+            "code": "-- Vendor status: a pending or suspended vendor's products leave the storefront.\nbegin;\n\n-- The applicant lists a lamp while Vendor Z is still pending.\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000f6';\ninsert into public.products (vendor_id, name, price_cents)\nvalues ('10000000-0000-0000-0000-000000000003', 'Lamp', 5000);\n\n-- An admin suspends Vendor Y.\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000e5';\nupdate public.vendors set status = 'suspended'\nwhere id = '10000000-0000-0000-0000-000000000002';\n\n-- A signed-out visitor now sees Vendor X and its shirt, nothing else.\nset local role anon;\nselect\n  (select count(*) from public.vendors)  as vendors,\n  (select count(*) from public.products) as products;\n\n-- Buyer A tries to order Vendor Y's belt: ERROR product ... is not for sale\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000a1';\ninsert into public.order_items (order_id, product_id, quantity)\nvalues ('30000000-0000-0000-0000-000000000003', '20000000-0000-0000-0000-000000000004', 1);\n\nrollback;"
+          }
+        ],
+        "table": {
+          "caption": "Row counts each person saw on the test database. The last four rows are after an admin suspends Vendor Y and pending Vendor Z lists a lamp.",
+          "headers": [
+            "Person",
+            "vendors",
+            "products",
+            "orders",
+            "order_items",
+            "order_shipping",
+            "payout accounts"
+          ],
+          "rows": [
+            [
+              "Buyer A",
+              "2",
+              "3",
+              "2",
+              "3",
+              "2",
+              "0"
+            ],
+            [
+              "Buyer B",
+              "2",
+              "3",
+              "1",
+              "1",
+              "1",
+              "0"
+            ],
+            [
+              "Vendor X",
+              "2",
+              "4",
+              "0",
+              "2",
+              "1",
+              "1"
+            ],
+            [
+              "Vendor Y",
+              "2",
+              "3",
+              "0",
+              "2",
+              "2",
+              "1"
+            ],
+            [
+              "Admin",
+              "3",
+              "4",
+              "3",
+              "4",
+              "3",
+              "2"
+            ],
+            [
+              "Applicant (pending Vendor Z)",
+              "3",
+              "3",
+              "0",
+              "0",
+              "0",
+              "0"
+            ],
+            [
+              "Signed out (anon)",
+              "2",
+              "3",
+              "permission denied",
+              "permission denied",
+              "permission denied",
+              "permission denied"
+            ],
+            [
+              "Signed out, Vendor Y suspended, Vendor Z pending with a lamp",
+              "1",
+              "1",
+              "permission denied",
+              "permission denied",
+              "permission denied",
+              "permission denied"
+            ],
+            [
+              "Buyer A, same state",
+              "1",
+              "1",
+              "2",
+              "3",
+              "2",
+              "0"
+            ],
+            [
+              "Vendor Y while suspended",
+              "2",
+              "3",
+              "0",
+              "2",
+              "2",
+              "1"
+            ],
+            [
+              "Applicant with a lamp, Vendor Z still pending",
+              "2",
+              "2",
+              "0",
+              "0",
+              "0",
+              "0"
+            ]
+          ]
+        },
+        "after": "Read the numbers against the data. Vendor X sees 4 products because its archived tote is visible to it but not to shoppers. It sees 2 order lines, its shirts in orders 1 and 3, and only 1 shipping row, because order 3 is unpaid. Vendor Y sees 2 shipping rows because it has paid lines in orders 1 and 2. The applicant sees 3 vendors because her pending shop is visible to her and to admins, not to shoppers. In the cross-vendor query, Vendor X opening order 1 gets 1 line, not 2, and 0 rows from orders.\n\nThe status rows show approval doing its job. With Vendor Y suspended and Vendor Z pending, a signed-out visitor sees one vendor and one product, the shirt. Buyer A still sees all 3 lines of her own orders, including Vendor Y's scarves, because order history does not depend on a vendor's status, but her attempt to order Vendor Y's belt failed with \"product ... is not for sale\", and so did an attempt to order the pending vendor's lamp. Vendor Y still sees its own products and could still ship its paid belt. The applicant sees her lamp, which no shopper can. When the admin set Vendor Y back to active, its products returned to the storefront.\n\nAllowed writes need the same care. Supabase's guide warns that \"Matching no rows is not proof on its own\", so check the row count and then read the data back as someone else. When Vendor X marked every line of order 1 shipped, the update reported 1 row, and reading as postgres afterwards showed Vendor Y's scarves still at to_ship. Twenty write attempts were run in all. The ones that should fail failed with the errors shown in the comments above; a buyer creating her own order, a vendor repricing its own product and an admin approving Vendor Z succeeded; and Vendor X repricing a Vendor Y product changed 0 rows.\n\nTo stop these checks regressing, turn them into tests. As of November 2026, Supabase's testing page says \"All sql files use pgTAP as the test runner\"; the files live in ./supabase/tests/database and run with supabase test db. Supabase's RLS guide adds: \"Never prove an allowed write with lives_ok. It passes when the write matched zero rows.\" Assert on counts, and on the data that changed."
+      },
+      {
+        "id": "performance",
+        "heading": "Performance: indexes, set-based helpers and the advisors",
+        "body": "Marketplace policies run on every read of the busiest tables, so their cost shows as soon as order_items grows. Three habits keep it down. Index every column a policy filters on: orders.buyer_id, order_items.vendor_id and order_id, products.vendor_id and vendor_members.vendor_id. Supabase notes that a column only counts as indexed for this when it leads a btree index, which is why vendor_members puts user_id first in its primary key. Wrap auth.uid() and argument-free helpers in a select so they run once per query. And prefer a set-returning helper to one that takes a column from the row.\n\nTo see the difference, we loaded 200,004 order lines from just over 500 vendors into the local test database and ran select count(*) from order_items as Vendor X, who owns 1,998 of them, under three versions of the SELECT policy. These timings come from one laptop running PostgreSQL 18.3, not from Supabase, so the ratios are the point, not the milliseconds. Read your own plans the same way, as the user the app runs as.",
+        "code": [
+          {
+            "caption": "Read the query plan as a signed-in vendor",
+            "lang": "sql",
+            "code": "-- Read the plan as the user the app runs as.\nbegin;\nset local role authenticated;\nset local request.jwt.claim.sub = '00000000-0000-0000-0000-0000000000c3';\nexplain (analyze, costs off)\nselect count(*) from public.order_items;\nrollback;"
+          }
+        ],
+        "table": {
+          "caption": "select count(*) from order_items as Vendor X: 200,004 lines on local PostgreSQL 18.3, range across runs",
+          "headers": [
+            "Policy version",
+            "Execution time",
+            "What the plan shows"
+          ],
+          "rows": [
+            [
+              "vendor_id in (select private.my_vendor_ids()), helpers wrapped (this guide)",
+              "13.2 to 15.6 ms",
+              "Each helper runs once; every line is checked against a hashed list of the caller's vendor ids"
+            ],
+            [
+              "private.is_vendor_member(vendor_id), admin check wrapped",
+              "712 to 731 ms",
+              "The function runs once for each of the 200,004 lines"
+            ],
+            [
+              "Per-row helpers with nothing wrapped, and the buyer check as exists() with a bare auth.uid()",
+              "1,413 to 1,433 ms",
+              "Two function calls per line, plus a sequential scan of orders"
+            ],
+            [
+              "This guide's policy, with the app also filtering by vendor_id",
+              "0.32 to 0.45 ms",
+              "An index scan on order_items.vendor_id reads only Vendor X's lines"
+            ]
+          ]
+        },
+        "after": "The last row is the cheapest fix of all: when the app asks for one vendor's lines, say so in the query as well as in the policy, for example with .eq('vendor_id', vendorId) in supabase-js. Supabase's RLS performance guide makes the same recommendation, because the filter lets Postgres use the index instead of testing every line against the policy.\n\nThe vendor-status check on products costs little. Postgres turns the EXISTS into one hashed read of the active vendors per query rather than a lookup per product. Counting all 20,204 products as a signed-out visitor took 2.7 to 3.1 ms with the check and about 1.5 ms without it, and an extra index on vendors (id, status) made no difference."
+      },
+      {
+        "id": "production",
+        "heading": "Security and production checks before launch",
+        "body": "A schema that passes the tests above still needs a few things around it before real vendors and real money arrive.",
+        "bullets": [
+          "Keep every policy, grant and trigger in migrations, so a staging project and production cannot drift apart. Supabase recommends keeping RLS changes in migrations.",
+          "Lock the basket when checkout starts. Server code should read the total from order_items, which the database priced, and move the order out of pending_payment before taking payment, so no line can be added under a payment already in progress.",
+          "Mark orders paid only from a verified payment webhook running with the secret key, never from a redirect page in the browser. Paying vendors out is covered on [Stripe Connect marketplace payments](/solutions/stripe-connect-marketplace-payments).",
+          "Decrement stock in the database, in the transaction that confirms the order, with an update that fails when stock is too low. Reading stock in application code and writing it back oversells.",
+          "Give product images storage policies too. Supabase Storage uses RLS on storage.objects, and a public bucket serves files to anyone with the URL; see the [storage buckets check](/insights/vibe-coded-app-security-checklist#item-storage-buckets) in the checklist.",
+          "Decide what happens to orders when an account is deleted. orders.buyer_id has no on delete cascade here, so deleting a buyer who has orders fails until you decide whether to keep or anonymise those records.",
+          "Re-run the persona tests after every schema change, and after any AI tool edits a policy."
+        ],
+        "table": {
+          "caption": "Supabase advisor checks that matter most for a marketplace (Database Advisors page, read 30 November 2026)",
+          "headers": [
+            "Check",
+            "Level",
+            "What it means here"
+          ],
+          "rows": [
+            [
+              "0013_rls_disabled_in_public",
+              "ERROR",
+              "A table such as order_items has RLS off"
+            ],
+            [
+              "0015_rls_references_user_metadata",
+              "ERROR",
+              "A policy trusts a role the user can edit"
+            ],
+            [
+              "0010_security_definer_view",
+              "ERROR",
+              "A vendor or admin view runs with its owner's rights"
+            ],
+            [
+              "0024_permissive_rls_policy",
+              "WARN",
+              "A policy is always true, such as using (true) on orders"
+            ],
+            [
+              "0028 and 0029, security definer function executable",
+              "WARN",
+              "A helper sits in an exposed schema and can be called as an RPC"
+            ],
+            [
+              "0011_function_search_path_mutable",
+              "WARN",
+              "A function has no fixed search_path"
+            ],
+            [
+              "0003_auth_rls_initplan",
+              "WARN",
+              "auth.uid() or a helper is evaluated once per row"
+            ],
+            [
+              "0006_multiple_permissive_policies",
+              "WARN",
+              "Several permissive policies for one role and command"
+            ],
+            [
+              "0001_unindexed_foreign_keys",
+              "INFO",
+              "A foreign key such as order_items.order_id has no index"
+            ]
+          ]
+        },
+        "after": "Run them from the dashboard's Advisors pages, with supabase db advisors in the CLI, or through the Supabase MCP server's get_advisors tool. Some findings may be intentional, so check each one against the access table at the top of this guide before changing anything."
+      },
+      {
+        "id": "targeted-or-redesign",
+        "heading": "When a targeted fix is enough, and when the schema must change",
+        "body": "Many marketplaces need policy fixes, not a rebuild. The test is whether ownership is already in the data. If every order line can be traced to a vendor through a column, and roles already live somewhere the user cannot write, the fix is grants, policies, a helper or two, indexes and tests, and it can often ship without touching the app's screens.\n\nThe schema has to change when the data cannot answer the question a policy asks.",
+        "table": {
+          "caption": "Targeted fix or schema change",
+          "headers": [
+            "What you find",
+            "Targeted fix",
+            "Schema change"
+          ],
+          "rows": [
+            [
+              "Policies without TO, unwrapped auth.uid(), no indexes",
+              "Rewrite the policies and add the indexes",
+              "Not needed"
+            ],
+            [
+              "Vendor approval stored but never checked",
+              "Add the vendor status check to the product policies and the pricing trigger",
+              "Not needed"
+            ],
+            [
+              "A vendor policy with no vendor condition",
+              "Add the condition, if order lines already carry vendor_id",
+              "Add vendor_id to order lines and backfill it from products"
+            ],
+            [
+              "Role in user_metadata or an editable profiles.role",
+              "Point policies at a helper that reads a protected table or app_metadata",
+              "Add an admins table, and a vendor membership table if vendors are single users today"
+            ],
+            [
+              "Address, totals and payment status all on orders",
+              "None: no policy can show a vendor only the address",
+              "Move the address into its own table"
+            ],
+            [
+              "One vendor per order, but baskets must now span vendors",
+              "None",
+              "Add order lines with their own vendor and a fulfilment status per line"
+            ],
+            [
+              "Prices, totals or payout details written by the browser",
+              "Column grants and a pricing trigger",
+              "Move checkout and payouts to server code if the client creates payments"
+            ],
+            [
+              "Admin screens use the secret key in the browser",
+              "Rotate the key at once",
+              "Rebuild admin access on the admin's own session plus server functions"
+            ]
+          ]
+        },
+        "after": "If you can't tell which side your app is on, the [Vibe Code Audit](/solutions/fix-vibe-coded-app) reads the schema, policies and payment flow of an existing app and gives each part a keep, harden or rebuild verdict. It costs $400, credited to the fix if you go ahead, and the report is an engineering review, not a security certification. The [data exposed](/solutions/fix-vibe-coded-app#data-exposed) section of that page covers what the review looks at."
+      }
+    ],
+    "limitations": [
+      "Stripe Connect itself: creating connected accounts, splitting payments and paying vendors out. See [Stripe Connect marketplace payments](/solutions/stripe-connect-marketplace-payments).",
+      "Stock reservation and concurrency at checkout, which are mentioned here but not built.",
+      "Storage policies for product images, and Realtime subscriptions.",
+      "Roles inside a vendor team, such as staff who can ship but not change prices. The role column on vendor_members is where they would start.",
+      "A live Supabase project. Every snippet was tested on PostgreSQL 18.3 with Supabase's roles and auth.uid() recreated locally, so test on a branch or a local Supabase before production.",
+      "Predicting your project's speed. The timings come from one local machine and are there to compare policy shapes."
+    ],
+    "sources": [
+      {
+        "label": "Supabase: Row Level Security",
+        "url": "https://supabase.com/docs/guides/database/postgres/row-level-security",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: Column Level Security",
+        "url": "https://supabase.com/docs/guides/database/postgres/column-level-security",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: Database Advisors",
+        "url": "https://supabase.com/docs/guides/database/database-advisors",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: RLS performance and best practices",
+        "url": "https://supabase.com/docs/guides/troubleshooting/rls-performance-and-best-practices-Z5Jjwv",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: Testing your database",
+        "url": "https://supabase.com/docs/guides/database/testing",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: API keys",
+        "url": "https://supabase.com/docs/guides/api/api-keys",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase: Storage access control",
+        "url": "https://supabase.com/docs/guides/storage/security/access-control",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "Supabase discussion #45329: tables not exposed to the Data API automatically",
+        "url": "https://github.com/orgs/supabase/discussions/45329",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "PostgreSQL: Row Security Policies",
+        "url": "https://www.postgresql.org/docs/current/ddl-rowsecurity.html",
+        "read": "2026-11-30"
+      },
+      {
+        "label": "PostgreSQL: CREATE VIEW (security_invoker)",
+        "url": "https://www.postgresql.org/docs/current/sql-createview.html",
+        "read": "2026-11-30"
+      }
+    ],
+    "get_help": {
+      "heading": "Building a marketplace, or not sure yours holds up?",
+      "body": "DevoraX is two people, Sameem Amjad and Usman. A new marketplace build puts vendor rules like these in the database, with a buyer storefront, a vendor portal and an admin console over one backend, at a fixed price agreed in writing before work starts.\n\nFor a marketplace that already exists, start with the [Vibe Code Audit](/solutions/fix-vibe-coded-app): $400, credited to the fix if you go ahead. It reads the schema, the policies and the payment flow, and says what to keep, harden or rebuild.",
+      "href": "/solutions/multi-vendor-marketplace-development",
+      "label": "Multi-Vendor Marketplace Development"
+    },
+    "related": [
+      "/tools/supabase-rls-checker",
+      "/solutions/multi-vendor-marketplace-development",
+      "/solutions/fix-vibe-coded-app",
+      "/insights/vibe-coded-app-security-checklist"
+    ]
+  },
+  {
+    "kind": "checklist",
+    "slug": "app-handover-checklist",
+    "title": "The app handover checklist: what to get from a developer before they go",
+    "seo_title": "App and Software Handover Checklist for Founders",
+    "published": "2026-11-30T00:00:00.000Z",
+    "meta_description": "App handover checklist for founders taking over from a developer, agency or AI builder: 30 checks with tests, from the repository to the store accounts.",
+    "summary_answer": "An app handover is complete when you can run, change and release the app without the person who built it. Before your developer goes, get four things into your own name: the code, with its whole history; every account the app runs on, from hosting to Stripe to the App Store; a copy of the data and the files users uploaded; and a written note on what is finished. Then replace every key they could see. Each of the 30 checks below has a test you can run yourself or with a developer, and the platform steps come from each platform's own docs, read on 30 November 2026. Start with the steps that need your developer, because some transfers can only be started from their side.",
+    "dataset_note": "This app handover checklist is for founders receiving an app from a freelance developer, an agency or an AI-builder workspace. Every platform fact and transfer procedure in it was read on 30 November 2026 from the platform's own docs, which the text links. It isn't drawn from past takeovers: DevoraX has none on record yet. It isn't legal advice either; where a contract, an unpaid invoice or who owns the code is in question, take legal advice. A few tests need a developer for a few minutes (a database dump, a fresh build), and the rest you can run yourself. DevoraX, which publishes it, also [takes over unfinished apps](/solutions/take-over-app-from-previous-developer), starting with a $400 audit credited to the paid step that follows; you don't need it to use the checks.",
+    "items": [
+      {
+        "id": "repo-transfer",
+        "group": "Code and repository",
+        "check": "Have the repository transferred to a GitHub organisation or account you own, with its whole history.",
+        "why": "Until it moves, whoever owns the repository decides who can see and change your code, and a copy re-uploaded by hand loses the record of who changed what. As of November 2026, [GitHub's docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository) say only someone with admin access can transfer a repository, and that a transfer to a personal account has to be accepted in one day.",
+        "test": "On GitHub, the owner shown before the repository's name should be your organisation or account, and its Settings page should open for you. In a clone, git log --reverse --format='%ad %s' | head -3 should show commits from the start of the project, not only the day it was handed over. Then build it from a fresh clone, as in [the security checklist's repository check](/insights/vibe-coded-app-security-checklist#item-repo-owned)."
+      },
+      {
+        "id": "all-branches",
+        "group": "Code and repository",
+        "check": "Get every branch, tag and piece of unfinished work pushed to the repository, not only the main branch.",
+        "why": "Half-finished features often live on a branch, or only on the developer's laptop, and they leave with the developer if nobody asks for them.",
+        "test": "In a fresh clone, run git for-each-ref --sort=-committerdate --format='%(committerdate:short) %(refname:short)' refs/remotes to list every branch with the date of its last commit. Ask about each branch you don't recognise, and check that the newest date matches the last work your developer showed you."
+      },
+      {
+        "id": "env-names",
+        "group": "Code and repository",
+        "check": "Get a list of every environment variable the app needs and where each value comes from, with no values stored in the repository.",
+        "why": "Without it nobody can run or deploy the app, and the values your developer kept in a file on their own computer leave with them.",
+        "test": "Look for a .env.example file in the repository that lists names only. Then list the names the code actually reads: from the repository's root, run grep -rhoE \"(process\\.env|import\\.meta\\.env)\\.[A-Z0-9_]+\" src | sort -u (point it at the folder that holds the source, often src or app). Every name it prints should be on the list, with the service it belongs to."
+      },
+      {
+        "id": "migrations",
+        "group": "Code and repository",
+        "check": "Make sure the database schema is in the repository as migration files, up to the last change your developer made.",
+        "why": "If the tables, access rules and database functions exist only in the live database, nobody can recreate them, review a change or set up a test copy.",
+        "test": "In the repository, look for a migrations folder (supabase/migrations, prisma/migrations or a drizzle folder) whose newest file is dated near your developer's last change. Ask whoever takes over to build a scratch database from those files and compare its tables with the live ones."
+      },
+      {
+        "id": "who-pays",
+        "group": "Accounts and ownership",
+        "check": "Find out whose card pays for each service the app runs on, and move every bill to your company's card.",
+        "why": "If a bill on your developer's card stops being paid, the provider may suspend the account, and the live app with it. The bills are also the quickest list of every service the app uses.",
+        "test": "Start from the [account table in the security checklist](/insights/vibe-coded-app-security-checklist#item-accounts-owned) and add a column for who pays. In each service's billing page, the card on file should be yours. Search your developer's invoices for any service you didn't know about."
+      },
+      {
+        "id": "hosting-project",
+        "group": "Accounts and ownership",
+        "check": "Move the hosting project into a team or account you own.",
+        "why": "Whoever owns the hosting can take the site down or change what it serves. As of November 2026, [Vercel's docs](https://vercel.com/docs/projects/transferring-projects) say integrations, logs, monitoring data and variables set in vercel.json don't move with a project, so they have to be set up again. [Who has to start the move](#needs-the-developer) is in the table below the checklist.",
+        "test": "In the host's dashboard, the project should sit under your team, with you in the owner role. Add back any integration the move dropped, then start a new deployment and check that the live site still loads."
+      },
+      {
+        "id": "database-project",
+        "group": "Accounts and ownership",
+        "check": "Move the database project into an organisation you own, or get added as its owner.",
+        "why": "As of November 2026, [Supabase's docs](https://supabase.com/docs/guides/platform/project-transfer) say a moved project keeps its data and its address. A GitHub connection blocks the move, and so does an overdue invoice in a Free or Pro organisation; 'a transfer has no undo'. Firebase has no transfer button: [its help page](https://support.google.com/firebase/answer/7000272) works by adding people as Owners.",
+        "test": "In Supabase, your organisation's page should list the project, with you as Owner. In Firebase, the project's permissions page should list you as Owner, with the invitation accepted rather than pending."
+      },
+      {
+        "id": "builder-workspace",
+        "group": "Accounts and ownership",
+        "check": "If an AI builder made the app, get the project into a builder workspace you own.",
+        "why": "The project, its chat history and often its database live in the workspace of whoever built it. As of November 2026, [Lovable's docs](https://docs.lovable.dev/features/projects/move-project) say a project with payments connected can't move, because the payment connection belongs to the workspace, and a transfer request to an account outside the workspace expires after 7 days.",
+        "test": "Open the project from your own account: it should be in your workspace, with you as its owner. Reconnect the project's Git connection to a repository you own, because the move disconnects it, and set up any app connectors again. If the project is already in your workspace, [Lovable's projects page](https://docs.lovable.dev/features/projects/overview) says an owner or admin who removes a member chooses who inherits that member's projects. For Base44, Bolt or Replit, follow the builder's own help on moving a project."
+      },
+      {
+        "id": "domain-dns",
+        "group": "Accounts and ownership",
+        "check": "Hold the domain in a registrar account in your company's name, and keep a copy of every DNS record.",
+        "why": "Whoever controls the domain controls where your site, your email and your sign-in links point. Its DNS records also deliver your email and verify the domain to other services.",
+        "test": "Sign in to the registrar yourself: the domain should be listed in your account, with auto-renew on. Copy every DNS record from the DNS provider's dashboard, and check mail still resolves: dig +short MX yourdomain.com should list your email provider's servers. If the DNS is hosted somewhere else, such as Cloudflare or Vercel, check that account is yours too."
+      },
+      {
+        "id": "remove-access-last",
+        "group": "Accounts and ownership",
+        "check": "Take the previous developer off each account only after its transfer is complete.",
+        "why": "Several moves need your developer's help to the end, and some need them as a member of your team or organisation while they move a project in: the [table of who has to act](#needs-the-developer) shows which. Removing them early can block a transfer; leaving them on afterwards leaves a door open.",
+        "test": "Add two columns to your account table, transfer done and access removed, with dates. When both are filled in, open that service's members page: your developer shouldn't be listed. Then turn on [two-factor sign-in for everyone left](/insights/vibe-coded-app-security-checklist#item-two-factor)."
+      },
+      {
+        "id": "rotate-keys",
+        "group": "Secrets and access",
+        "check": "Replace every key and password your previous developer could see at the provider that issued it, then update the app to use the new one.",
+        "why": "Moving an account doesn't change its keys: [Supabase's docs](https://supabase.com/docs/guides/platform/project-transfer) say a transferred project keeps its API keys, and a Vercel project brings its environment variables with it. Treat anything your developer saw, or that was sent in a chat, as known outside your company.",
+        "test": "Check the Git history first, with [the history check in the security checklist](/insights/vibe-coded-app-security-checklist#item-git-history). Then, for each environment variable, create a new key at the provider, update it where the app reads it, deploy, and check that the old key fails. For a Stripe secret key, curl -s -o /dev/null -w \"%{http_code}\" https://api.stripe.com/v1/balance -u YOUR_OLD_SECRET_KEY: should print 401. For Supabase, [its API key docs](https://supabase.com/docs/guides/api/api-keys) describe creating new keys and then turning off the legacy ones."
+      },
+      {
+        "id": "repo-settings",
+        "group": "Secrets and access",
+        "check": "Review the repository's deploy keys, webhooks and Actions secrets, and remove any nobody can account for.",
+        "why": "[GitHub's docs](https://docs.github.com/en/repositories/creating-and-managing-repositories/transferring-a-repository) say a transferred repository keeps its webhooks, secrets and deploy keys. A deploy key with write access can still push code, and a webhook can still send your repository's events to an address you don't control.",
+        "test": "In the repository's Settings, open Deploy keys, Webhooks, and Secrets and variables. Name the service each entry belongs to, delete the ones nobody can name, and overwrite the secrets you keep with new values, since a stored secret can be replaced but not read back."
+      },
+      {
+        "id": "service-accounts",
+        "group": "Secrets and access",
+        "check": "Move the outside services registered on your developer's email to accounts your company owns.",
+        "why": "AI providers, email sending, maps, error tracking, analytics and sign-in with Google or Apple are often set up under the developer's own login. Whoever holds those accounts can read your data, change the setup or let it lapse.",
+        "test": "List every outside service the app calls: the environment variables and the packages in package.json are the quickest map. Sign in to each one yourself. Where you can't, open an account in your company's name, issue new keys and switch the app over. For sign-in with Google, the Google Cloud project that holds the sign-in client should list you as an Owner."
+      },
+      {
+        "id": "shared-logins",
+        "group": "Secrets and access",
+        "check": "Move every password your developer sent you into a password manager your company controls, changing each one as you go.",
+        "why": "Logins sent over chat or email stay in those messages for anyone who reads them later, and [Supabase's API key docs](https://supabase.com/docs/guides/api/api-keys) say a secret key should never travel over chat, email or SMS.",
+        "test": "Search your messages with the developer for password, key, token and login. Every login you find should be in the password manager with a new value, and the old value should no longer sign in."
+      },
+      {
+        "id": "own-backup",
+        "group": "Data and backups",
+        "check": "Take your own database backup now, and keep it outside the project and outside your developer's accounts.",
+        "why": "Backups a provider keeps sit inside the project, so they go with it if the account is closed, deleted or held back. Your own copy is the one a dispute over access cannot reach.",
+        "test": "Have a developer run pg_dump \"YOUR_CONNECTION_STRING\" --no-owner --no-privileges -f backup.sql, using a pg_dump at least as new as the database's PostgreSQL version, then restore the file into a scratch database and compare the row counts of your main tables. On Lovable's built-in backend, use its export instead: [the restore check in the security checklist](/insights/vibe-coded-app-security-checklist#item-restore-test) has the steps."
+      },
+      {
+        "id": "storage-files",
+        "group": "Data and backups",
+        "check": "Download the files your users uploaded, because a database backup does not include them.",
+        "why": "Images, documents and other uploads sit in file storage such as Supabase Storage or an S3 bucket. [Supabase's backup and restore guide](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) says 'only storage metadata is copied' when you move a database, and [Lovable's database export](https://docs.lovable.dev/features/database-backups) leaves storage files out.",
+        "test": "In the storage dashboard, note how many files each bucket holds, download them, and check your copy has the same number. Keep it with your database backup."
+      },
+      {
+        "id": "user-accounts",
+        "group": "Data and backups",
+        "check": "Find out where your users' accounts and passwords live, and whether they can move with the app.",
+        "why": "If the accounts can't move, every user has to sign up again. As of November 2026, [Lovable's database export](https://docs.lovable.dev/features/database-backups) includes users' accounts and password hashes, [Base44's docs](https://docs.base44.com/documentation/building-your-app/developer-tools) say app users stay in Base44 when you export, and [Replit Auth](https://docs.replit.com/features/auth-and-identity/authentication) signs people in with Replit accounts.",
+        "test": "In the sign-in dashboard, note how many users there are. On a Supabase backend, a developer can count them with the query select count(*) from auth.users, run on the live database and on your restored backup: the two numbers should match."
+      },
+      {
+        "id": "lockfile-build",
+        "group": "Build and release",
+        "check": "Install and build the app from a fresh clone with the exact package versions it was built with.",
+        "why": "If the lockfile is missing or out of date, a new install pulls different packages from the ones running in production, and bugs appear that nobody wrote. [npm's docs](https://docs.npmjs.com/cli/v11/commands/npm-ci) say npm ci exits with an error, instead of updating the lockfile, when the two disagree.",
+        "test": "In an empty folder, clone the repository and run npm ci, then npm run build (or the yarn or pnpm equivalents, if the repository uses one of them). Both should finish without errors, and without any file copied in by hand apart from the environment variables."
+      },
+      {
+        "id": "deploy-yourself",
+        "group": "Build and release",
+        "check": "Deploy one small change to the live app yourself, from the repository you now own.",
+        "why": "A release that only works from your developer's laptop, or from a command line where they are signed in, isn't yours yet, and the gap shows at the worst moment.",
+        "test": "Change one line of visible text on a branch, merge it, and watch it go live through your own hosting team. If the release needed anything outside the repository and your accounts, add it to the handover note."
+      },
+      {
+        "id": "test-setup",
+        "group": "Build and release",
+        "check": "Get a test account for each kind of user, and a test mode for payments, that work without your developer.",
+        "why": "Without them, nobody can check a fix without touching real users or real money.",
+        "test": "Sign in with each test account in a private window and reach the main screens. Then make one purchase in Stripe's test mode, or in the store's sandbox for in-app purchase, and check it unlocks what it should."
+      },
+      {
+        "id": "stripe-owner",
+        "group": "Payments",
+        "check": "Become the owner of the Stripe account, not only a member of its team.",
+        "why": "The owner controls the account. As of November 2026, [Stripe's roles docs](https://docs.stripe.com/get-started/account/teams/roles) say an owner can transfer ownership only to a user with the Administrator or Super Administrator role. If the owner can't be reached, [Stripe Support](https://support.stripe.com/questions/change-the-owner-of-a-stripe-account) can change the owner after verifying your identity and your relationship to the business, and the current owner is told and can cancel.",
+        "test": "In Stripe's team settings, your name should carry the Owner role. If your developer still holds it, they invite you as a Super Administrator and transfer ownership from there."
+      },
+      {
+        "id": "stripe-webhooks",
+        "group": "Payments",
+        "check": "Check that every Stripe webhook endpoint points at your own app, and roll each signing secret.",
+        "why": "An endpoint that points at your developer's server or an old address means renewals, failed payments and cancellations never reach your app. As of November 2026, [Stripe's webhook docs](https://docs.stripe.com/webhooks) let you roll a signing secret while the old one stays valid for up to 7 days.",
+        "test": "In Stripe's webhook settings, each endpoint's address should be on your domain or your host, and its recent deliveries should have succeeded. Roll the signing secret, update it where your app reads it, and confirm new events still arrive. [The signature check in the security checklist](/insights/vibe-coded-app-security-checklist#item-webhook-signature) tests the code side."
+      },
+      {
+        "id": "payout-details",
+        "group": "Payments",
+        "check": "Confirm payouts go to your company's bank account and that the Stripe account's business details are yours.",
+        "why": "Whoever's bank account is on the Stripe account receives the money your customers pay.",
+        "test": "In Stripe's payout settings, the bank account should end in your company account's last four digits, and the business details should carry your company's legal name. If the account was opened for your developer's own business, ask Stripe Support what changing that involves before you move anything."
+      },
+      {
+        "id": "apple-app-transfer",
+        "group": "Store accounts",
+        "check": "Move the iOS app into your own Apple developer account with Apple's app transfer.",
+        "why": "An individual Apple membership can't be handed over: [Apple's help](https://developer.apple.com/help/account/access/transfer-the-account-holder-role/) passes it on only when a minor comes of age or the holder has died. So the app moves instead, and [Apple's overview](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer/) says it keeps its bundle ID, reviews and ratings.",
+        "test": "Before the transfer, check [Apple's criteria](https://developer.apple.com/help/app-store-connect/transfer-an-app/app-transfer-criteria/): at least one released version, nothing in review or waiting for release, and no clashing in-app purchase product IDs. Once your developer starts it, accept it from your account: [Apple's acceptance page](https://developer.apple.com/help/app-store-connect/transfer-an-app/accept-an-app-transfer/) gives you 60 days and says completion can take up to two business days. Afterwards, the app should be listed in your App Store Connect with you or your company as the seller. See also [submitting under your own account](/insights/vibe-coded-app-security-checklist#item-own-developer-account)."
+      },
+      {
+        "id": "apple-transfer-prep",
+        "group": "Store accounts",
+        "check": "Before the Apple transfer starts, settle the subscription shared secret, Sign in with Apple and push notification credentials.",
+        "why": "[Apple's overview](https://developer.apple.com/help/app-store-connect/transfer-an-app/overview-of-app-transfer/) asks the sender to turn off TestFlight testing, ungroup Sign in with Apple and generate a transfer identifier for each user, and share the app-specific shared secret for subscriptions. It says the old push certificates stay valid until they expire, after which your team needs its own.",
+        "test": "Ask your developer to confirm each step in writing before they start the transfer. Afterwards, generate your own shared secret and push key, update the servers that use them, and send a test notification to a TestFlight build."
+      },
+      {
+        "id": "play-app-transfer",
+        "group": "Store accounts",
+        "check": "Move the Android app into your own Google Play developer account.",
+        "why": "As of November 2026, [Google's transfer page](https://support.google.com/googleplay/android-developer/answer/6230247) says both accounts must be registered and active, the receiving owner approves the request, and support replies in up to two business days. Users, statistics, ratings, reviews and subscriptions move. Test groups and earnings and bulk export reports don't, and the permissions and linkage settings for integrated services such as Firebase, Analytics and Google Cloud don't transfer automatically. A new Google Play account to receive the app costs US$25, once. Changing the owner of a whole developer account is [a separate process](https://support.google.com/googleplay/android-developer/answer/10788890).",
+        "test": "Before the transfer, download the earnings and bulk export reports from the old account. Afterwards, the app should appear in your own Play Console. Link Firebase, Analytics and Google Cloud to your account again, and set up your test groups again."
+      },
+      {
+        "id": "android-signing",
+        "group": "Store accounts",
+        "check": "Get the Android upload key and its passwords, or plan to request a new upload key.",
+        "why": "Without the upload key, nobody can publish an update. [Google's transfer page](https://support.google.com/googleplay/android-developer/answer/6230247) says the receiving owner can request a new upload key, and can request a new app signing key through a key upgrade for new installs.",
+        "test": "In Play Console, the app's signing settings should show that Google holds the app signing key. Keep the upload keystore file and both passwords in your password manager, then build a release with them and upload it to internal testing to prove they work."
+      },
+      {
+        "id": "status-list",
+        "group": "Documentation",
+        "check": "Get a written list of what is finished, what is half-done and what was never started, with the branch or ticket for each.",
+        "why": "Without it, you pay again to find out what you already paid for, and a half-done feature looks finished until a user reaches it.",
+        "test": "Open the app in a private window and try each item on the list, marking it works, partly works or missing. Everything marked finished should work from start to end without the developer's help."
+      },
+      {
+        "id": "handover-note",
+        "group": "Documentation",
+        "check": "Get a short handover note on how to run, test and deploy the app, how its parts fit together, and its known bugs.",
+        "why": "It saves the next developer from working out decisions that only the person who built the app knows, and it is far quicker to write before they leave than after.",
+        "test": "Give the note and the environment variables to someone who has never seen the app: they should be able to run it on their own computer and deploy a change using the note alone. Every known bug should have a line saying where it shows up."
+      },
+      {
+        "id": "design-files",
+        "group": "Documentation",
+        "check": "Get the design files, brand assets and store listing material into accounts you own.",
+        "why": "Design files, icons, screenshots and the privacy policy page often sit in the developer's or designer's own account, and the next store release needs them.",
+        "test": "In Figma or your design tool, the files should be in your team, with you as owner. Keep the app icon source, the store screenshots and the listing text in your own drive, and check that your privacy policy address is on your own domain."
+      }
+    ],
+    "sections": [
+      {
+        "id": "how-to-use",
+        "heading": "How do I use this app handover checklist?",
+        "body": "Make a table with one row per check, and fill in a date when it passes. Work in three passes. First, the steps that need your developer: the transfers in [Accounts and ownership](#group-accounts-and-ownership) and [Store accounts](#group-store-accounts), because several can only be started from their side. Second, the copies: the [data and backups](#group-data-and-backups) and the [code](#group-code-and-repository), so nothing depends on goodwill once the relationship ends. Third, the clean-up: [secrets and access](#group-secrets-and-access) and the old access removed, last, once each transfer is done.\n\nAsk for everything in one written message rather than over several calls, and keep the replies. If your developer is still working with you, the checklist doubles as the list of what to hand over at the end of the contract. Ask for it before the final payment, and take legal advice if your contract ties the handover to that payment.\n\nThe tests are written so you can run most of them yourself, from a dashboard or a browser. A few use a terminal: a fresh clone and build, a database dump, a DNS lookup. If you don't use one, a developer can run them for you in a few minutes while you watch."
+      },
+      {
+        "id": "needs-the-developer",
+        "heading": "Which handover steps need the previous developer?",
+        "body": "Most of the moves. On nearly every platform, the person who holds an account now has to start moving it, and where that is your developer, you need their help. The table shows who has to act for each one, as each platform's docs described it on 30 November 2026, and what you can do if they don't.\n\nThe ones you can finish alone are the accounts already in your name, and Stripe, which has a support route for an owner who can't be reached. For the rest, ask early and in writing, and get the transfers started before anything else changes in the relationship.",
+        "table": {
+          "caption": "Who has to act for each move, from each platform's docs read on 30 November 2026",
+          "headers": [
+            "Move",
+            "Who has to act",
+            "If they don't reply",
+            "Source"
+          ],
+          "rows": [
+            [
+              "Repository in their GitHub account",
+              "Someone with admin access to the repository",
+              "No route documented on the page; recover a copy you hold, if any",
+              "docs.github.com, 30 Nov 2026"
+            ],
+            [
+              "Hosting project in their Vercel team",
+              "An owner of their team, who must also be a member of yours",
+              "No route documented on the page",
+              "vercel.com/docs, 30 Nov 2026"
+            ],
+            [
+              "Database in their Supabase organisation",
+              "An Owner of their organisation, who must also be a member of yours",
+              "No route documented on the page; keep your own backup",
+              "supabase.com/docs, 30 Nov 2026"
+            ],
+            [
+              "Firebase project",
+              "An existing Owner, who adds you as an Owner",
+              "No route documented on the page",
+              "support.google.com/firebase, 30 Nov 2026"
+            ],
+            [
+              "Stripe account",
+              "The owner, who first invites you as an Administrator or Super Administrator",
+              "Stripe Support can change the owner after verifying you; the owner is told and can cancel",
+              "support.stripe.com, 30 Nov 2026"
+            ],
+            [
+              "App Store app",
+              "The Account Holder of the Apple developer account it's in",
+              "No route documented on the page; a new listing under your account starts without reviews",
+              "developer.apple.com, 30 Nov 2026"
+            ],
+            [
+              "Google Play app",
+              "A transfer request for the app, approved by your account's owner",
+              "No route documented on the page; a new listing starts without reviews",
+              "support.google.com/googleplay, 30 Nov 2026"
+            ],
+            [
+              "Lovable project",
+              "The project owner or a workspace owner; a workspace admin only on a paid plan, and not for a Restricted project",
+              "If the project is in your workspace, removing the member lets you choose who inherits it",
+              "docs.lovable.dev, 30 Nov 2026"
+            ],
+            [
+              "Domain",
+              "Depends on the registrar",
+              "Ask the registrar's support what proof it needs",
+              "Not summarised here"
+            ]
+          ]
+        }
+      },
+      {
+        "id": "developer-gone",
+        "heading": "What if the developer has stopped replying?",
+        "body": "Secure what is already yours, copy what you can reach, and take legal advice before anything else. Whether you own the code and whether it can be held back over an unpaid invoice depend on your contract and the law where you both are, and this checklist can't answer that.\n\nThen work the list in a different order. Change the passwords and turn on two-factor sign-in on every account in your name, and remove your developer wherever you are the owner: if they come back to help with a transfer, you can invite them again for it. Take [your own backup](#item-own-backup) and [the uploaded files](#item-storage-files) if you can reach them. Move [the bills](#item-who-pays) to your card so nothing lapses. Contact Stripe Support if you need the Stripe account, and the store's developer support about an existing listing.\n\nDon't expect to rebuild the code from the live app. A website sends browsers built, compressed code, and a store app is a compiled build; neither replaces the repository. If the code is gone for good, the live app is still a useful specification for a rebuild, and the data in a database you can reach can usually move into it. Our page on [taking over an unfinished app](/solutions/take-over-app-from-previous-developer#wont-hand-over) covers what we would do from there."
+      },
+      {
+        "id": "timing",
+        "heading": "How long do the transfers take?",
+        "body": "Most moves finish quickly once someone starts them; the waits are for people. The app stores take longest, because each has its own acceptance or review step: the limits are in [the Apple check](#item-apple-app-transfer) and [the Google Play check](#item-play-app-transfer). Start those first.\n\nTwo transfers lapse if you don't accept them quickly, [the GitHub repository](#item-repo-transfer) and [a Lovable transfer request](#item-builder-workspace), so be ready to accept before your developer sends them. When you roll a Stripe webhook secret, the old one keeps working for a short window, which [the webhook check](#item-stripe-webhooks) gives."
+      },
+      {
+        "id": "questions",
+        "heading": "App handover checklist: common questions",
+        "body": "What should a developer hand over at the end of a project?\n\nEverything you would need to carry on without them: the repository with its whole history and every branch, every account the app runs on moved into your name, the list of environment variables, a copy of the data and the uploaded files, the store apps in your own developer accounts with their signing keys, and a short note on how to run and deploy the app and what is finished. Each of those is a check above. For a software handover between companies, add the contract terms your lawyer asks for.\n\nWho owns the code my developer wrote?\n\nIt depends on your contract and the law where you both are, so ask a lawyer. Owning the code and holding it are separate: this checklist is about holding it, in accounts in your name.\n\nCan I take over my developer's Apple developer account?\n\nUsually not, if they enrolled in their own name, and you don't need it: the app moves to your own account instead. [The Apple check](#item-apple-app-transfer) has Apple's rule on who can take over a membership, and the transfer steps.\n\nIs the handover different for an app built with an AI builder?\n\nThere is one more account: the builder's workspace, where the project and often its database live. [Move the project](#item-builder-workspace) to a workspace you own, connect its GitHub sync to a repository you own, and check where the database sits. The code then needs the same checks as any other, and [the vibe-coded app security checklist](/insights/vibe-coded-app-security-checklist) covers the gaps builders are known for."
+      },
+      {
+        "id": "hand-it-over",
+        "heading": "When should I hand this to someone else?",
+        "body": "When the checks show the app isn't yours yet and you can't close the gaps alone, or when they pass and you need someone to finish the app. DevoraX [takes over unfinished apps](/solutions/take-over-app-from-previous-developer) whether a person or an AI tool wrote them: we help you move the accounts into your name, audit the code you inherited, and finish it in sprints. The audit costs $400, credited to the paid step that follows if you go ahead, and you keep the written report whatever you decide.\n\nNot sure which checks apply to your app? [Book a free 30-minute call](/book?from=app-handover-checklist) and we'll go through them with you."
+      }
+    ],
+    "limitations": [
+      "The transfer steps are those GitHub, Vercel, Supabase, Firebase, Stripe, Apple, Google and Lovable documented on 30 November 2026. Base44, Bolt, Replit, Netlify, Render and domain registrars have their own steps, which this page does not summarise.",
+      "Platforms change their procedures and limits. Open the linked source before you rely on a time limit or a requirement.",
+      "The tests assume a web or mobile app on common services: GitHub, a hosting platform, a Postgres or Firebase database, and Stripe. Apps on other stacks need the same checks in other places.",
+      "It is not legal advice about contracts, intellectual property or unpaid invoices.",
+      "Passing every check shows you hold the app, not that its code is sound or secure. That takes a code review: [the security checklist](/insights/vibe-coded-app-security-checklist) is a start."
+    ],
+    "cannot_answer": [
+      "Whether you own the code your developer wrote, which depends on your contract and the law where you both are.",
+      "Whether a platform's support will help when an account's owner can't be reached, beyond the route Stripe documents.",
+      "How much work the app still needs, which depends on what the code turns out to contain.",
+      "What Apple or Google will decide about a transferred app's next release. The stores decide approval."
+    ],
+    "updated": "2026-11-30T00:00:00.000Z"
+  },
 ];
 
 /**
@@ -1677,6 +2680,14 @@ export const INSIGHTS_UPDATED = '2026-10-09T00:00:00.000Z';
 
 export function isChecklist(i: Insight): i is ChecklistInsight {
   return i.kind === 'checklist';
+}
+
+export function isGuide(i: Insight): i is GuideInsight {
+  return i.kind === 'guide';
+}
+
+export function isResearch(i: Insight): i is ResearchInsight {
+  return i.kind === undefined || i.kind === 'research';
 }
 
 /** The page's revision date: the byline, dateModified and the sitemap lastmod. */

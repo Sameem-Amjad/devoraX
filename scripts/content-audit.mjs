@@ -78,7 +78,7 @@ const NOT_AN_OUTCOME =
 const SALES_SURFACES = new Set([
   'CASE_STUDY_CONTENT', 'SOLUTIONS', 'FAQS',
   'TERMS', 'OFFER_LADDER', 'POSITIONING', 'DOORS', 'MARKETPLACE_BUILD', 'ENTITY_STATEMENT',
-  'CATALOGUE', 'CATALOGUE_PROJECTS',
+  'CATALOGUE', 'CATALOGUE_PROJECTS', 'TOOLS',
 ]);
 
 /**
@@ -91,7 +91,7 @@ const SALES_SURFACES = new Set([
  */
 const PRICE_SCOPE = new Set([
   'SOLUTIONS', 'FAQS', 'TERMS', 'OFFER_LADDER', 'POSITIONING', 'DOORS', 'MARKETPLACE_BUILD',
-  'CATALOGUE', 'CATALOGUE_PROJECTS', 'BRAND_FACTS', 'ENTITY_STATEMENT', 'CONSTANTS',
+  'CATALOGUE', 'CATALOGUE_PROJECTS', 'BRAND_FACTS', 'ENTITY_STATEMENT', 'CONSTANTS', 'TOOLS',
 ]);
 
 const SOURCES = [
@@ -116,6 +116,9 @@ const SOURCES = [
   // and llms.txt print, and the project labels it names work by.
   ['src/data/catalogue.ts', 'CATALOGUE'],
   ['src/data/catalogue.ts', 'CATALOGUE_PROJECTS'],
+  // The free tools (30 Nov 2026): their summaries, explanations and closing
+  // links sell the audit, so they are a sales surface with the price rule.
+  ['src/data/tools.ts', 'TOOLS'],
 ];
 
 let errors = 0, warnings = 0;
@@ -199,10 +202,13 @@ function auditSource({ file, name, data, items }) {
       for (const h of found.hits) record(h.rule, h.level, path, h.sample, text, h.why);
     }
 
-    // Prices: only where DevoraX states its own (see PRICE_SCOPE). The checklist
-    // is the one insight in scope.
+    // Prices: only where DevoraX states its own (see PRICE_SCOPE). Among the
+    // insights, the checklist and the guides (30 Nov 2026) are in scope: both end
+    // by pointing to a priced step. The research articles quote public figures.
     const inScope =
-      priceChecks && (name !== 'INSIGHTS' || at(data, path.replace(/^(\[\d+\]).*$/, '$1'))?.kind === 'checklist');
+      priceChecks &&
+      (name !== 'INSIGHTS' ||
+        ['checklist', 'guide'].includes(at(data, path.replace(/^(\[\d+\]).*$/, '$1'))?.kind));
     if (inScope) {
       const cell = data ? tableCell(data, path) : null;
       // A third party's row in a table of read prices may state only listed
@@ -242,8 +248,13 @@ function auditSource({ file, name, data, items }) {
     //    downloads') rendered inside a panel headed "What you can check", with a
     //    note beneath it that each item points to something public. The source
     //    lives in the item and the component, so inline prose would be redundant.
+    // The INSIGHTS exemption is for the research articles only: a guide or a
+    // checklist computes nothing over the portfolio, so "we" or "our" in one of
+    // its sentences must not excuse an unsourced figure.
+    const isResearchEntry =
+      name === 'INSIGHTS' && !['checklist', 'guide'].includes(at(data, path.replace(/^(\[\d+\]).*$/, '$1'))?.kind);
     const selfDerived =
-      (name === 'INSIGHTS' && /\b(?:25|26|our|we)\b/i.test(text)) ||
+      (isResearchEntry && /\b(?:25|26|our|we)\b/i.test(text)) ||
       /(?:^|\.)results\[/.test(path) ||
       // Table cells are bare values ("60%", "$24,680"). Their provenance lives in
       // the table's own caption and in the article's dataset_note, both of which

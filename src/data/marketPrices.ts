@@ -62,7 +62,7 @@ export const MARKET_PRICES: MarketPrice[] = [
     currency: 'USD',
     source_url: 'https://developer.apple.com/programs/enroll/',
     checked_on: '2026-11-07',
-    used_in: ['solutions/lovable-app-to-app-store#cost'],
+    used_in: ['solutions/lovable-app-to-app-store#cost', 'solutions/take-over-app-from-previous-developer#cost'],
   },
   {
     id: 'apple-developer-program-whats-included',
@@ -84,7 +84,7 @@ export const MARKET_PRICES: MarketPrice[] = [
     currency: 'USD',
     source_url: 'https://support.google.com/googleplay/android-developer/answer/6112435',
     checked_on: '2026-11-07',
-    used_in: ['solutions/lovable-app-to-app-store#cost', 'solutions/sharetribe-developers#cost'],
+    used_in: ['solutions/lovable-app-to-app-store#cost', 'solutions/sharetribe-developers#cost', 'solutions/take-over-app-from-previous-developer#store-accounts', 'solutions/take-over-app-from-previous-developer#cost'],
   },
 
   // --- Wrapper and publishing services (Lovable door, Sharetribe door) -----

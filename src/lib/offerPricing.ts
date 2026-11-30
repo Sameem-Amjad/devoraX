@@ -129,8 +129,8 @@ export function offerPriceLine(ids: readonly OfferStepId[]): string {
 }
 
 /** A door page's subtitle: its lead, then the generated price as a sentence of its own. */
-export function offerSubtitle(lead: string, ids: readonly OfferStepId[]): string {
-  const price = offerPriceLine(ids);
+export function offerSubtitle(lead: string, ids: readonly OfferStepId[], priceLine?: string): string {
+  const price = priceLine ?? offerPriceLine(ids);
   const text = lead.trim();
   if (!price) return text;
   if (!text) return `${price}.`;

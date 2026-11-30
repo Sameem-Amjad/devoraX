@@ -20,6 +20,7 @@
  */
 import { CASE_STUDY_CONTENT } from './caseStudyContent';
 import { INSIGHTS } from './insights';
+import { TOOLS } from './tools';
 import { DOORS, MARKETPLACE_BUILD, type Door } from './offer';
 import { getSolution, isOffer, solutionsInOrder } from './solutions';
 import { INDEXABLE_PROJECTS, PROJECT_NAMES } from './projectIndex';
@@ -56,7 +57,7 @@ function wayIn(door: Door, kind: 'offer' | 'hub'): WayIn {
     if (!page || !isOffer(page)) {
       throw new Error(`data/offer.ts: door "${door.id}" names "${door.slug}", which is not a door page in data/solutions.ts`);
     }
-    return { ...door, href, anchor: page.nav_label, price: offerPriceLine(page.offer_steps) };
+    return { ...door, href, anchor: page.nav_label, price: page.price_line ?? offerPriceLine(page.offer_steps) };
   }
   if (!page || isOffer(page) || page.role !== 'hub') {
     throw new Error(`data/offer.ts: "${door.id}" names "${door.slug}", which is not the hub page in data/solutions.ts`);
@@ -66,6 +67,30 @@ function wayIn(door: Door, kind: 'offer' | 'hub'): WayIn {
 
 /** The three door pages, in DOORS order. */
 export const DOOR_LINKS: WayIn[] = DOORS.map((d) => wayIn(d, 'offer'));
+
+/**
+ * Door pages for one specific situation (30 Nov 2026: leaving a builder's backend,
+ * marketplace payouts, taking over from a previous developer). They sell
+ * ladder steps like the three doors, but the homepage hero keeps its three, so
+ * these are listed on /services and in the footer instead. Any offer page that
+ * is not in DOORS lands here, in solutionsInOrder() order. The body is the
+ * page's own subtitle_lead, and the price line is generated from its steps.
+ */
+export const MORE_OFFER_LINKS: WayIn[] = solutionsInOrder()
+  .filter((s) => isOffer(s) && !DOORS.some((d) => d.slug === s.slug))
+  .map((s) => {
+    if (!isOffer(s)) throw new Error('unreachable');
+    return {
+      id: s.slug,
+      slug: s.slug,
+      label: s.nav_label,
+      title: s.h1,
+      body: s.subtitle_lead,
+      href: `/solutions/${s.slug}`,
+      anchor: s.nav_label,
+      price: s.price_line ?? offerPriceLine(s.offer_steps),
+    };
+  });
 
 /** New marketplace builds: the hub page, shown beside the doors. */
 export const MARKETPLACE_LINK: WayIn = wayIn(MARKETPLACE_BUILD, 'hub');
@@ -125,6 +150,8 @@ export const COMPANY_LINKS: NavLink[] = [
   { href: '/reviews', label: 'Reviews' },
   { href: '/contact', label: 'Contact' },
   { href: '/insights', label: 'Engineering Insights' },
+  // The free tools hub, once it has a tool (app/tools/page.tsx 404s without one).
+  ...(TOOLS.length ? [{ href: '/tools', label: 'Free tools' }] : []),
   { href: '/glossary', label: 'Glossary' },
   { href: '/press', label: 'Press kit' },
 ];

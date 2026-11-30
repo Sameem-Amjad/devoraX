@@ -170,7 +170,7 @@ export function OfferPage({ offer }: { offer: OfferSolution }) {
 
         <h1 className="text-4xl font-bold leading-tight text-white md:text-5xl">{offer.h1}</h1>
         <p className="mt-5 text-lg leading-relaxed text-gray-300">
-          {offerSubtitle(offer.subtitle_lead, offer.offer_steps)}
+          {offerSubtitle(offer.subtitle_lead, offer.offer_steps, offer.price_line)}
         </p>
 
         <div className="mt-8">

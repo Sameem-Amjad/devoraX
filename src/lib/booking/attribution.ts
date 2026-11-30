@@ -119,13 +119,19 @@ export const isLinkChannel = (value: unknown): value is LeadChannel =>
   typeof value === "string" && (LINK_CHANNELS as readonly string[]).includes(value);
 
 /** The slugs /book?from= can name, read on the server from the page data. */
-export type BookingPages = { solutions: readonly string[]; insights: readonly string[] };
+export type BookingPages = {
+  solutions: readonly string[];
+  insights: readonly string[];
+  /** Tool slugs: a tool page's link is /book?from=tool-{slug}. Optional, so an older caller still type-checks. */
+  tools?: readonly string[];
+};
 
 // Pages with a booking link that have no slug to name them by.
 const FIXED_PAGES: Record<string, string> = {
   home: "/",
   pricing: "/pricing",
   services: "/services",
+  tools: "/tools",
 };
 
 /**
@@ -149,5 +155,8 @@ export function resolveBookingLink(
   if (/^\d{1,9}$/.test(value)) return { bookedFrom: `/projects/${Number(value)}` };
   if (pages.solutions.includes(value)) return { bookedFrom: `/solutions/${value}` };
   if (pages.insights.includes(value)) return { bookedFrom: `/insights/${value}` };
+  // A tool page: from=tool-{slug}, stored as the tool's path.
+  const tool = /^tool-([a-z0-9-]+)$/.exec(value);
+  if (tool && pages.tools?.includes(tool[1])) return { bookedFrom: `/tools/${tool[1]}` };
   return {};
 }
