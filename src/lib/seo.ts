@@ -18,7 +18,7 @@ export const WEBSITE_ID = `${SITE_URL}/#website`;
 export const LOGO_ID = `${SITE_URL}/#logo`;
 /** The full Person nodes live on /team under these ids. */
 export const FOUNDER_ID = `${SITE_URL}/team#sameem-amjad`;
-export const CTO_ID = `${SITE_URL}/team#usman`;
+export const USMAN_ID = `${SITE_URL}/team#usman`;
 
 export const ORG_REF = { '@id': ORGANIZATION_ID } as const;
 export const FOUNDER_REF = { '@id': FOUNDER_ID } as const;

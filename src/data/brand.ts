@@ -43,7 +43,7 @@ export const BRAND_FACTS = {
   name: 'DevoraX',
   founded: '2022',
   basedIn: 'Pakistan, working remotely with clients worldwide',
-  team: 'Two people: Sameem Amjad, Founder & Lead Architect Engineer, and Usman, CTO',
+  team: 'Two people: Sameem Amjad, Founder & Lead Architect Engineer, and Usman, Co-founder',
   whatWeDo:
     'Finish and ship stuck apps: payments that work, and real iOS and Android apps, prepared and submitted to the App Store and Google Play',
   whoItIsFor:

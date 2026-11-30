@@ -73,17 +73,17 @@ const PEOPLE = [
     photo: { src: '/images/profile_image.jpg', width: 1254, height: 1254 },
     alt: 'Sameem Amjad, Founder and Lead Architect Engineer of DevoraX',
     bio: [
-      'Sameem Amjad founded DevoraX and is its Lead Architect Engineer. He is a software engineer specializing in scalable backend architectures and high-performance full-stack ecosystems, and runs the two-person studio with Usman, its CTO. He works remotely from Pakistan, with clients in the US, UK, Canada and Hong Kong.',
+      'Sameem Amjad founded DevoraX and is its Lead Architect Engineer. He is a software engineer specializing in scalable backend architectures and high-performance full-stack ecosystems, and runs the two-person studio with Usman, its co-founder. He works remotely from Pakistan, with clients in the US, UK, Canada and Hong Kong.',
       'He has taken 50+ projects on Fiverr since 2022, where his profile holds a 5.0 rating. As an engineer at Zencloud and Webrange Solutions, he worked on real-time fitness leaderboards, marketplaces and a Danish power-of-attorney service built to GDPR requirements, across the MERN stack, Next.js, cloud infrastructure and mobile apps. He holds a B.Sc. in Computer Science from COMSATS University (2023).',
     ],
   },
   {
     name: 'Usman',
-    role: 'CTO',
+    role: 'Co-founder',
     photo: { src: '/images/usman_cto.jpeg', width: 1182, height: 1600 },
-    alt: 'Usman, CTO of DevoraX',
+    alt: 'Usman, co-founder of DevoraX',
     bio: [
-      'Usman is the CTO of DevoraX. A full-stack AI architect with 5+ years building scalable generative-AI systems, custom web apps and SaaS platforms, he leads architecture and DevOps across React Native, Flutter and high-concurrency web on Kubernetes and AWS. He works remotely from Pakistan.',
+      'Usman is a co-founder of DevoraX. A full-stack AI architect with 5+ years building scalable generative-AI systems, custom web apps and SaaS platforms, he leads architecture and DevOps across React Native, Flutter and high-concurrency web on Kubernetes and AWS. He works remotely from Pakistan.',
     ],
   },
 ];
