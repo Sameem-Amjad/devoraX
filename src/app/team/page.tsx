@@ -142,7 +142,8 @@ const cto = {
     "AWS",
     "SaaS Architecture",
   ],
-  // No sameAs: the site publishes no profile of Usman's to point at.
+  // His own site, linked from his card on this page (TeamClient.tsx).
+  sameAs: ["https://muhammadusman.sameemamjad.com"],
 };
 
 export default function TeamPage() {

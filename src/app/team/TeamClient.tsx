@@ -64,6 +64,8 @@ type Member = {
   /** Year joined. Omitted rather than guessed. */
   since?: string;
   image?: string;
+  /** The person's own site, shown on the card and given as sameAs in page.tsx. */
+  website?: string;
   lead?: boolean;
 };
 
@@ -77,6 +79,7 @@ const TEAM: Member[] = [
     gradient: "from-teal-500 to-emerald-500",
     location: "Pakistan · Remote",
     image: "/images/usman_cto.jpeg",
+    website: "https://muhammadusman.sameemamjad.com",
     lead: true,
   },
   // Muneeb Jutt and Muhammad Fakhar belong here. Their entries are intentionally
@@ -356,13 +359,15 @@ export default function TeamClient() {
                   {/* Avatar + name */}
                   <div className="flex items-start gap-4 mb-5">
                     {member.image ? (
-                      <div className="relative w-14 h-14 flex-shrink-0 rounded-2xl p-[2px] bg-gradient-to-br from-teal-400 via-emerald-300 to-cyan-400 shadow-[0_0_24px_rgba(45,212,191,0.22)]">
-                        <div className="relative w-full h-full rounded-[14px] overflow-hidden bg-[#030303]">
-                          <Image src={member.image} alt={member.name} fill className="object-cover" sizes="56px" />
+                      // 96px, 112px from sm. The photo is a tall portrait, so it is
+                      // framed from the top: a centred square cut off his hair.
+                      <div className="relative w-24 h-24 sm:w-28 sm:h-28 flex-shrink-0 rounded-3xl p-[2px] bg-gradient-to-br from-teal-400 via-emerald-300 to-cyan-400 shadow-[0_0_24px_rgba(45,212,191,0.22)]">
+                        <div className="relative w-full h-full rounded-[22px] overflow-hidden bg-[#030303]">
+                          <Image src={member.image} alt={member.name} fill className="object-cover object-top" sizes="(min-width: 640px) 112px, 96px" />
                         </div>
                       </div>
                     ) : (
-                      <div className={`w-14 h-14 rounded-2xl bg-gradient-to-br ${member.gradient} flex-shrink-0 flex items-center justify-center font-bold text-white text-lg shadow-lg`}>
+                      <div className={`w-24 h-24 sm:w-28 sm:h-28 rounded-3xl bg-gradient-to-br ${member.gradient} flex-shrink-0 flex items-center justify-center font-bold text-white text-lg shadow-lg`}>
                         {member.initials}
                       </div>
                     )}
@@ -396,13 +401,23 @@ export default function TeamClient() {
                   </div>
 
                   {/* Footer */}
-                  <div className="flex items-center justify-between pt-4 border-t border-white/5">
+                  <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-4 border-t border-white/5">
                     <span className="text-[0.6rem] text-gray-600 uppercase tracking-wider font-mono">
                       {member.since ? `With DevoraX since ${member.since}` : "With DevoraX"}
                     </span>
-                    {/* No profile icons: they were three unlabelled buttons that
-                        went nowhere, because no profile is published for this
-                        card. Add real links here when there are some. */}
+                    {/* Only a link that is really published; no placeholder icons. */}
+                    {member.website && (
+                      <a
+                        href={member.website}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-teal-400 hover:text-teal-300 underline-offset-4 hover:underline transition-colors"
+                      >
+                        <Globe className="w-3.5 h-3.5" aria-hidden="true" />
+                        {member.website.replace(/^https?:\/\//, "")}
+                        <span className="sr-only"> ({member.name}&apos;s website, opens in a new tab)</span>
+                      </a>
+                    )}
                   </div>
                 </motion.div>
               ))}
