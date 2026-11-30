@@ -218,11 +218,11 @@ export function StoreReadinessCheck() {
               <li key={c.id} className="rounded-xl border border-white/10 bg-black/40 p-4 md:p-5">
                 <fieldset>
                   <legend className="font-medium leading-snug text-white">
-                    <span className="mr-2 font-mono text-xs text-gray-500">{String(i + 1).padStart(2, '0')}</span>
+                    <span className="mr-2 font-mono text-xs text-gray-400">{String(i + 1).padStart(2, '0')}</span>
                     {c.question}
                   </legend>
                   <p className="mt-2 text-sm leading-relaxed text-gray-400">{c.hint}</p>
-                  <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-gray-500">
+                  <p className="mt-2 font-mono text-[11px] uppercase tracking-wider text-gray-400">
                     {c.store} · {WEIGHT_LABEL[c.weight]}
                   </p>
                   <div className="mt-3 flex flex-wrap gap-2">
@@ -344,7 +344,7 @@ export function StoreReadinessCheck() {
               </div>
             )}
 
-            <p className="mt-8 text-sm leading-relaxed text-gray-500">
+            <p className="mt-8 text-sm leading-relaxed text-gray-400">
               A full list of yes answers means the app clears these checks as you described it. It does not mean
               a store will approve it: Apple and Google decide approval, and review covers more than this list.
             </p>

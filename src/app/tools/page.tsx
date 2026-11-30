@@ -70,7 +70,7 @@ export default function ToolsPage() {
               >
                 <h2 className="text-xl font-bold text-white transition-colors group-hover:text-teal-400">{t.name}</h2>
                 <p className="mt-3 text-sm leading-relaxed text-gray-400">{t.card}</p>
-                <p className="mt-5 font-mono text-xs uppercase tracking-widest text-teal-500/70">
+                <p className="mt-5 font-mono text-xs uppercase tracking-widest text-teal-400/80">
                   Free · runs in your browser
                 </p>
               </Link>
