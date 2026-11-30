@@ -40,7 +40,7 @@ const PEOPLE = [
   },
   {
     name: "Usman",
-    role: "CTO",
+    role: "Co-founder",
     photo: "/images/usman_cto.jpeg",
     photoClass: "object-top",
     line: "Full-Stack AI Architect who leads architecture and DevOps across React Native, Flutter and web apps on Kubernetes and AWS.",
@@ -59,7 +59,7 @@ export const FoundersSection = () => {
             <p>
               {CONSTANTS.AGENCY_NAME} is{" "}
               <span className="font-medium text-paper">two engineers</span>, Sameem Amjad (Founder &
-              Lead Architect Engineer) and Usman (CTO), and both of us work on every sprint. The
+              Lead Architect Engineer) and Usman (Co-founder), and both of us work on every sprint. The
               studio was founded in {BRAND_FACTS.founded} and takes one client sprint at a time.
               When a designer or another specialist joins a project, we name them to you before
               they start.

@@ -11,7 +11,7 @@ import { JsonLd } from '@/components/seo/structured-data';
 import { BRAND_FACTS, ENTITY_STATEMENT, ORG_PROFILES, SITE_URL } from '@/data/brand';
 import { POSITIONING } from '@/data/offer';
 import { isOffer, solutionsInOrder } from '@/data/solutions';
-import { CTO_ID, FOUNDER_ID, LOGO_ID, ORGANIZATION_ID, WEBSITE_ID } from '@/lib/seo';
+import { FOUNDER_ID, LOGO_ID, ORGANIZATION_ID, USMAN_ID, WEBSITE_ID } from '@/lib/seo';
 import { WORKING_DAYS, WORK_WINDOWS, clockTime, hostUtcOffset } from '@/lib/booking/availability';
 
 /**
@@ -274,15 +274,14 @@ const organizationNode = {
   // Minimal stubs, not bare references: a consumer reading this page alone must
   // be able to resolve them. The full Person nodes live on /team under the same
   // @id, so the two merge into one entity rather than reading as duplicates.
-  founder: {
-    '@type': 'Person',
-    '@id': FOUNDER_ID,
-    name: 'Sameem Amjad',
-    url: `${BASE_URL}/team`,
-  },
+  // Sameem founded DevoraX; Usman is its co-founder (30 Nov 2026).
+  founder: [
+    { '@type': 'Person', '@id': FOUNDER_ID, name: 'Sameem Amjad', url: `${BASE_URL}/team` },
+    { '@type': 'Person', '@id': USMAN_ID, name: 'Usman', url: `${BASE_URL}/team` },
+  ],
   employee: [
     { '@type': 'Person', '@id': FOUNDER_ID, name: 'Sameem Amjad', url: `${BASE_URL}/team` },
-    { '@type': 'Person', '@id': CTO_ID, name: 'Usman', url: `${BASE_URL}/team` },
+    { '@type': 'Person', '@id': USMAN_ID, name: 'Usman', url: `${BASE_URL}/team` },
   ],
   areaServed: { '@type': 'Place', name: 'Worldwide' },
   knowsAbout: [

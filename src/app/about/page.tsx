@@ -120,7 +120,7 @@ export default function AboutPage() {
                 </p>
               </li>
               <li className="rounded-xl border border-white/10 bg-[#0a0a0a] p-5">
-                <p className="font-semibold text-white">Usman, CTO</p>
+                <p className="font-semibold text-white">Usman, Co-founder</p>
                 <p className="mt-2 leading-relaxed text-gray-400">
                   A full-stack AI architect who leads architecture and DevOps across React
                   Native, Flutter and high-concurrency web on Kubernetes and AWS.

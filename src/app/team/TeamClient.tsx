@@ -1,6 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 import Image from "next/image";
+import UsmanProfile from "./UsmanProfile";
 import {
   Star, MapPin, ExternalLink, Award,
   Code2, Server, Smartphone, Zap, Globe, Briefcase,
@@ -69,19 +70,10 @@ type Member = {
   lead?: boolean;
 };
 
+// Usman has a full profile of his own above the team grid (UsmanProfile.tsx,
+// 30 Nov 2026). This grid is for anyone else who joins: it renders only when
+// there is someone to list.
 const TEAM: Member[] = [
-  {
-    initials: "U",
-    name: "Usman",
-    role: "Chief Technical Officer",
-    bio: "Full-Stack AI Architect with 5+ years building scalable Generative-AI systems, custom web apps and SaaS platforms. Leads architecture and DevOps across React Native, Flutter and high-concurrency web on Kubernetes & AWS.",
-    skills: ["Generative AI", "React Native", "Flutter", "Kubernetes", "AWS", "SaaS"],
-    gradient: "from-teal-500 to-emerald-500",
-    location: "Pakistan · Remote",
-    image: "/images/usman_cto.jpeg",
-    website: "https://muhammadusman.sameemamjad.com",
-    lead: true,
-  },
   // Muneeb Jutt and Muhammad Fakhar belong here. Their entries are intentionally
   // absent until their real title, focus and skills are confirmed — LinkedIn
   // blocks automated reads (HTTP 999), and there are 100+ people sharing these
@@ -243,7 +235,7 @@ export default function TeamClient() {
                   </p>
                   <p className="text-gray-400 text-base leading-relaxed">
                     As DevoraX&apos;s <span className="text-teal-400 font-medium">Founder & Lead Architect Engineer</span>, I run a
-                    two-person studio with Usman, our CTO, and we work on every sprint together. Sometimes a
+                    two-person studio with Usman, our co-founder, and we work on every sprint together. Sometimes a
                     designer or another specialist joins a project, and we name them to you before they start.
                     I have taken <span className="text-white font-medium">50+ projects on Fiverr since 2022</span>, and
                     as an engineer at Zencloud and Webrange Solutions I worked on real-time fitness leaderboards,
@@ -340,8 +332,12 @@ export default function TeamClient() {
               </p>
             </motion.div>
 
-            {/* Team grid */}
-            <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            {/* The co-founder's full profile, in the founder's style */}
+            <UsmanProfile />
+
+            {/* Team grid: anyone else who joins */}
+            {TEAM.length > 0 && (
+            <div className="mt-20 grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
               {TEAM.map((member, i) => (
                 <motion.div
                   key={member.name}
@@ -422,6 +418,7 @@ export default function TeamClient() {
                 </motion.div>
               ))}
             </div>
+            )}
 
             {/* Hiring CTA */}
             <motion.div
