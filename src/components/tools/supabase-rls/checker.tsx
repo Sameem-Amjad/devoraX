@@ -61,7 +61,7 @@ function FindingCard({ f }: { f: Finding }) {
         <span className={`rounded-md border px-2 py-0.5 font-mono text-[11px] uppercase tracking-wider ${style.chip}`}>
           {style.label}
         </span>
-        <span className="font-mono text-xs text-gray-500">{f.target}</span>
+        <span className="font-mono text-xs text-gray-400">{f.target}</span>
       </div>
       <h4 className="mt-3 font-semibold leading-snug text-white">{f.title}</h4>
       <p className="mt-2 text-sm leading-relaxed text-gray-400">{f.detail}</p>
@@ -72,14 +72,14 @@ function FindingCard({ f }: { f: Finding }) {
           </summary>
           <div className="mt-3 overflow-hidden rounded-lg border border-white/10 bg-black">
             <div className="flex items-center justify-between border-b border-white/10 px-3 py-2">
-              <span className="font-mono text-[11px] uppercase tracking-wider text-teal-500/70">SQL</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-teal-400/80">SQL</span>
               <CopyButton text={f.fix} label={`Copy the fix for: ${f.title}`} />
             </div>
             <pre tabIndex={0} className="overflow-x-auto p-3 text-[12.5px] leading-relaxed text-gray-200">
               <code className="font-mono">{f.fix}</code>
             </pre>
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-gray-500">
+          <p className="mt-2 text-xs leading-relaxed text-gray-400">
             Read it before running it. Placeholders look like &lt;owner_column&gt;, and a change to a live
             database is best tried on a branch or a copy first.
           </p>
@@ -140,7 +140,7 @@ export function SupabaseRlsChecker() {
             <code className="font-mono">{RLS_CHECK_SQL}</code>
           </pre>
         </div>
-        <p className="mt-3 text-xs leading-relaxed text-gray-500">
+        <p className="mt-3 text-xs leading-relaxed text-gray-400">
           It checks the public schema. If your API exposes other schemas (Settings, then Data API), add them to
           the list on the query&apos;s fifth line.
         </p>
@@ -166,7 +166,7 @@ export function SupabaseRlsChecker() {
           autoComplete="off"
           rows={7}
           placeholder='{"tool": "devorax-supabase-rls-check", "version": 1, "relations": [ ... ] }'
-          className="mt-5 w-full resize-y rounded-xl border border-white/10 bg-black p-4 font-mono text-[13px] leading-relaxed text-gray-200 placeholder:text-gray-600 focus:border-teal-500/50 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
+          className="mt-5 w-full resize-y rounded-xl border border-white/10 bg-black p-4 font-mono text-[13px] leading-relaxed text-gray-200 placeholder:text-gray-400 focus:border-teal-500/50 focus:outline-none focus:ring-2 focus:ring-teal-500/30"
         />
         {error && (
           <p role="alert" className="mt-3 text-sm text-amber-300">
@@ -241,7 +241,7 @@ export function SupabaseRlsChecker() {
                   <h3 className="text-lg font-bold text-white">
                     {SEVERITY_STYLE[s].label} ({result.counts[s]})
                   </h3>
-                  <p className="mt-1 text-sm text-gray-500">{SEVERITY_MEANING[s]}</p>
+                  <p className="mt-1 text-sm text-gray-400">{SEVERITY_MEANING[s]}</p>
                   <ul className="mt-4 space-y-3">
                     {result.findings
                       .filter((f) => f.severity === s)
@@ -267,7 +267,7 @@ export function SupabaseRlsChecker() {
               <span className="min-w-0">
                 {r.text}
                 {r.lint && (
-                  <span className="mt-1 block break-all font-mono text-[11px] text-gray-600">Supabase linter: {r.lint}</span>
+                  <span className="mt-1 block break-all font-mono text-[11px] text-gray-400">Supabase linter: {r.lint}</span>
                 )}
               </span>
             </li>
