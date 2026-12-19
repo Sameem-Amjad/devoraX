@@ -73,6 +73,29 @@ export const BRAND_FACTS = {
  *  whoItIsFor names Base44, which the door pages already serve. */
 export const BRAND_FACTS_UPDATED = '2026-11-16T00:00:00.000Z';
 
+/**
+ * WhatsApp: the same business number sameemamjad.com uses (Sameem's request,
+ * 19 Dec 2026). `display` is how a person writes it; the wa.me link needs the
+ * bare international digits. wa.me opens the WhatsApp app on a phone and
+ * WhatsApp Web on a desktop. The link is written out literally so
+ * scripts/check-links.mjs, which reads source text, can test it.
+ */
+export const WHATSAPP = {
+  display: '+92 371 1285190',
+  url: 'https://wa.me/923711285190',
+};
+
+/**
+ * A wa.me link with the first message already typed. The page it came from is
+ * in the text, so a WhatsApp lead says where it started: analytics sees the
+ * click, but only the message itself reaches the phone.
+ */
+export function whatsappHref(pathname = '/'): string {
+  const page = pathname && pathname !== '/' ? `thedevorax.tech${pathname}` : 'thedevorax.tech';
+  const text = `Hi DevoraX, I found you on ${page} and I'd like to talk about a project.`;
+  return `${WHATSAPP.url}?text=${encodeURIComponent(text)}`;
+}
+
 export type Profile = { label: string; url: string };
 
 /**

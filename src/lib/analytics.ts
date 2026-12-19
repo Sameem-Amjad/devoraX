@@ -34,6 +34,9 @@
  *   when there is one. Register heard_about, booked_from and lead_channel as
  *   event-scoped custom dimensions to report on them.
  * - contact_click { method, page_path }: an email link was clicked.
+ * - whatsapp_click { placement, page_path }: the floating WhatsApp button was
+ *   clicked (components/ui/whatsAppButton.tsx; placement "floating"). The
+ *   same event name sameemamjad.com sends, so the two sites read alike.
  * - file_download { file_name, link_url, page_path }: a link on this site to a
  *   .pdf was clicked. Added before the site had a PDF, so the first one is
  *   measured from its first day. link_url has no query string or hash. GA4's
