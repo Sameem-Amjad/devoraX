@@ -7,6 +7,7 @@ import { SiteHeader } from '@/components/layout/site-header';
 import { SiteFooter } from '@/components/layout/site-footer';
 import { MotionProvider } from '@/components/ui/motionProvider';
 import { SiteCursor } from '@/components/ui/siteCursor';
+import { WhatsAppButton } from '@/components/ui/whatsAppButton';
 import { JsonLd } from '@/components/seo/structured-data';
 import { BRAND_FACTS, ENTITY_STATEMENT, ORG_PROFILES, SITE_URL } from '@/data/brand';
 import { POSITIONING } from '@/data/offer';
@@ -399,6 +400,9 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
               motion, in the admin, or before JavaScript runs. */}
           <SiteCursor />
         </MotionProvider>
+        {/* The floating "chat on WhatsApp" button, bottom right on every page
+            except the admin. */}
+        <WhatsAppButton />
         <CookieConsent />
         {/* Where a visit began and the page before /book, for the booking
             form (lib/booking/visit.ts). Renders nothing. */}

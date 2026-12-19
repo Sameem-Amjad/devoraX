@@ -147,7 +147,11 @@ export function SiteFooter() {
           </nav>
         </div>
 
-        <div className="flex flex-col sm:flex-row justify-between items-center pt-8 mt-16 border-t border-white/5 gap-4">
+        {/* pb-12 on a phone and sm:pr-20 above it keep "Privacy choices" clear
+            of the floating WhatsApp button, which sits over this corner at
+            the bottom of every page. From 2xl the container's own margin
+            already clears it. */}
+        <div className="flex flex-col sm:flex-row justify-between items-center pt-8 mt-16 border-t border-white/5 gap-4 pb-12 sm:pb-0 sm:pr-20 2xl:pr-0">
           <p className="text-xs text-gray-400 font-mono">
             © {new Date().getFullYear()} DevoraX. All rights reserved.
           </p>
